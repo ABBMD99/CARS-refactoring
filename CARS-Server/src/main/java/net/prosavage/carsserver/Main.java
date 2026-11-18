@@ -19,7 +19,11 @@ public class Main {
    public static void main(String[] args) {
       System.out.println("Connecting to the server....");
       try {
-         MongoClient mongoClient = new MongoClient(new MongoClientURI());
+         String mongoUri = System.getenv("CARS_MONGODB_URI");
+         if (mongoUri == null || mongoUri.trim().isEmpty()) {
+            throw new IllegalStateException("Set CARS_MONGODB_URI before starting the server.");
+         }
+         MongoClient mongoClient = new MongoClient(new MongoClientURI(mongoUri));
          DB database = mongoClient.getDB("CARS");
          database.dropDatabase();
          DBCollection Accidents = database.getCollection("Accidents");
