@@ -1,5 +1,15 @@
+# Maven build output
 target/
+**/target/
+
+# IntelliJ IDEA project files
 .idea/
 *.iml
+
+# Floobits
 .floo
 .flooignore
+
+# OS files
+Thumbs.db
+.DS_Store
