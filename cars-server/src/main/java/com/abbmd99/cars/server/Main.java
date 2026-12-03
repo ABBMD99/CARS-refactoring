@@ -3,6 +3,7 @@ package com.abbmd99.cars.server;
 import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.model.Hospital;
+import com.abbmd99.cars.server.routing.HospitalSelector;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -24,6 +25,7 @@ import static com.mongodb.client.model.Filters.eq;
 public class Main {
 
     private static volatile boolean running = true;
+    private static final HospitalSelector HOSPITAL_SELECTOR = new HospitalSelector();
 
     public static void main(String[] args) {
         System.out.println("Starting CARS Server...");
@@ -119,27 +121,9 @@ public class Main {
             return;
         }
 
-        Hospital hospitalToUse = null;
-        for (Hospital h : hospitals) {
-            if (accident.getHospitalName() != null && accident.getHospitalName().equals(h.getHospitalName())) {
-                hospitalToUse = h;
-                break;
-            }
-        }
-
-        // If target hospital is full or not found, find first available hospital
-        if (hospitalToUse == null || hospitalToUse.isFull()) {
-            for (Hospital h : hospitals) {
-                if (!h.isFull()) {
-                    hospitalToUse = h;
-                    break;
-                }
-            }
-        }
-
-        if (hospitalToUse == null) {
-            System.err.println("Warning: All hospitals are currently at full capacity! Assigning to fallback: " + hospitals.get(0).getHospitalName());
-            hospitalToUse = hospitals.get(0);
+        Hospital hospitalToUse = HOSPITAL_SELECTOR.select(accident.getHospitalName(), hospitals).orElseThrow();
+        if (hospitalToUse.isFull()) {
+            System.err.println("Warning: All hospitals are currently at full capacity! Assigning to: " + hospitalToUse.getHospitalName());
         }
 
         System.out.println("Assigned patient '" + accident.getPatientName() + "' to " + hospitalToUse.getHospitalName());
