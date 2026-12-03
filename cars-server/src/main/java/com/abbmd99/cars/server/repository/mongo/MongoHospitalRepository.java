@@ -1,6 +1,7 @@
 package com.abbmd99.cars.server.repository.mongo;
 
 import com.abbmd99.cars.common.model.Hospital;
+import com.abbmd99.cars.common.persistence.HospitalDocumentMapper;
 import com.abbmd99.cars.server.repository.HospitalRepository;
 import com.mongodb.client.MongoCollection;
 import org.bson.Document;
@@ -30,8 +31,8 @@ public class MongoHospitalRepository implements HospitalRepository {
         List<Hospital> hospitals = new ArrayList<>();
         // An explicit sort: without it MongoDB does not guarantee any order,
         // and the order is the routing priority.
-        for (Document document : collection.find().sort(ascending("id"))) {
-            Hospital hospital = Hospital.fromDocument(document);
+        for (Document document : collection.find().sort(ascending(HospitalDocumentMapper.ID))) {
+            Hospital hospital = HospitalDocumentMapper.fromDocument(document);
             if (hospital != null) {
                 hospitals.add(hospital);
             }
@@ -41,7 +42,7 @@ public class MongoHospitalRepository implements HospitalRepository {
 
     @Override
     public void save(Hospital hospital) {
-        collection.replaceOne(eq("id", hospital.getId()), hospital.toDocument());
+        collection.replaceOne(eq(HospitalDocumentMapper.ID, hospital.getId()), HospitalDocumentMapper.toDocument(hospital));
     }
 
     @Override
@@ -49,7 +50,7 @@ public class MongoHospitalRepository implements HospitalRepository {
         if (hospitals.isEmpty()) {
             return;
         }
-        List<Document> documents = hospitals.stream().map(Hospital::toDocument).toList();
+        List<Document> documents = hospitals.stream().map(HospitalDocumentMapper::toDocument).toList();
         collection.insertMany(documents); // one round trip instead of one insert per hospital
     }
 }

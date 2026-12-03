@@ -1,6 +1,7 @@
 package com.abbmd99.cars.hospital;
 
 import com.abbmd99.cars.common.enums.HospitalName;
+import com.abbmd99.cars.common.persistence.MongoSettings;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -34,11 +35,7 @@ public class MongoDBBridge {
    }
 
    private static String resolveUri() {
-      String env = System.getenv("CARS_MONGODB_URI");
-      if (env != null && !env.trim().isEmpty()) {
-         return env;
-      }
-      return "mongodb://localhost:27017";
+      return MongoSettings.resolveUri(System.getenv());
    }
 
    public Document get(HospitalName name) {

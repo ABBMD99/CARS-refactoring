@@ -3,6 +3,7 @@ package com.abbmd99.cars.server;
 import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.model.Hospital;
+import com.abbmd99.cars.common.persistence.HospitalDocumentMapper;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
@@ -215,7 +216,7 @@ class HospitalRoutingTest {
      */
     @SuppressWarnings("unchecked")
     private static MongoCollection<Document> hospitalsCollectionReturning(Hospital... hospitals) {
-        List<Document> documents = Arrays.stream(hospitals).map(Hospital::toDocument).toList();
+        List<Document> documents = Arrays.stream(hospitals).map(HospitalDocumentMapper::toDocument).toList();
         MongoCollection<Document> collection = mock();
         FindIterable<Document> results = mock(FindIterable.class, RETURNS_SELF);
         when(collection.find()).thenReturn(results);

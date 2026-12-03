@@ -1,6 +1,7 @@
 package com.abbmd99.cars.server.repository.mongo;
 
 import com.abbmd99.cars.common.model.Accident;
+import com.abbmd99.cars.common.persistence.AccidentDocumentMapper;
 import com.abbmd99.cars.server.repository.AccidentRepository;
 import com.abbmd99.cars.server.repository.AccidentRepositoryContract;
 import com.abbmd99.cars.server.repository.HospitalRepository;
@@ -70,14 +71,14 @@ class MongoRepositoriesIT {
 
         @Override
         protected String store(Accident accident) {
-            Document document = accident.toDocument();
+            Document document = AccidentDocumentMapper.toDocument(accident);
             collection.insertOne(document); // the driver adds the generated _id to the document
             return document.getObjectId("_id").toHexString();
         }
 
         @Override
         protected Accident load(String id) {
-            return Accident.fromDocument(collection.find(eq("_id", new ObjectId(id))).first());
+            return AccidentDocumentMapper.fromDocument(collection.find(eq("_id", new ObjectId(id))).first());
         }
     }
 }

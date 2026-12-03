@@ -1,4 +1,6 @@
-package com.abbmd99.cars.common.model;
+package com.abbmd99.cars.common.persistence;
+
+import com.abbmd99.cars.common.model.Accident;
 
 import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.enums.Sex;
@@ -18,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Characterization of the Accident <-> MongoDB document format.
  * The three applications share this format through the database, so it must not change by accident.
  */
-class AccidentDocumentMappingTest {
+class AccidentDocumentMapperTest {
 
     private static Accident sampleAccident() {
         return new Accident("Amina", false, List.of("HEAD", "CHEST"), 1_700_000_000_000L,
@@ -27,7 +29,7 @@ class AccidentDocumentMappingTest {
 
     @Test
     void writesFieldsInExpectedOrder() {
-        Document document = sampleAccident().toDocument();
+        Document document = AccidentDocumentMapper.toDocument(sampleAccident());
 
         assertEquals(List.of("patientName", "isProcessed", "injuries", "time", "description",
                 "hospitalName", "sex", "severity"), List.copyOf(document.keySet()));
@@ -43,7 +45,7 @@ class AccidentDocumentMappingTest {
 
     @Test
     void omitsIdWhenNull() {
-        assertFalse(sampleAccident().toDocument().containsKey("_id"));
+        assertFalse(AccidentDocumentMapper.toDocument(sampleAccident()).containsKey("_id"));
     }
 
     @Test
@@ -52,7 +54,7 @@ class AccidentDocumentMappingTest {
         ObjectId id = new ObjectId();
         accident.setId(id.toHexString());
 
-        assertEquals(id, accident.toDocument().get("_id"));
+        assertEquals(id, AccidentDocumentMapper.toDocument(accident).get("_id"));
     }
 
     @Test
@@ -60,7 +62,7 @@ class AccidentDocumentMappingTest {
         Accident accident = sampleAccident();
         accident.setId("not-an-object-id");
 
-        assertEquals("not-an-object-id", accident.toDocument().get("_id"));
+        assertEquals("not-an-object-id", AccidentDocumentMapper.toDocument(accident).get("_id"));
     }
 
     @Test
@@ -68,7 +70,7 @@ class AccidentDocumentMappingTest {
         Accident original = sampleAccident();
         original.setId(new ObjectId().toHexString());
 
-        Accident copy = Accident.fromDocument(original.toDocument());
+        Accident copy = AccidentDocumentMapper.fromDocument(AccidentDocumentMapper.toDocument(original));
 
         assertEquals(original.getId(), copy.getId());
         assertEquals(original.getPatientName(), copy.getPatientName());
@@ -84,7 +86,7 @@ class AccidentDocumentMappingTest {
     @Test
     void missingFieldsGetDefaults() {
         long before = System.currentTimeMillis();
-        Accident accident = Accident.fromDocument(new Document());
+        Accident accident = AccidentDocumentMapper.fromDocument(new Document());
         long after = System.currentTimeMillis();
 
         assertNull(accident.getId());
@@ -100,7 +102,7 @@ class AccidentDocumentMappingTest {
 
     @Test
     void unknownHospitalNameBecomesNullAndUnknownSexBecomesOther() {
-        Accident accident = Accident.fromDocument(new Document("hospitalName", "HOSPITAL99").append("sex", "robot"));
+        Accident accident = AccidentDocumentMapper.fromDocument(new Document("hospitalName", "HOSPITAL99").append("sex", "robot"));
 
         assertNull(accident.getHospitalName());
         assertEquals(Sex.OTHER, accident.getSex());
@@ -108,26 +110,26 @@ class AccidentDocumentMappingTest {
 
     @Test
     void nullDocumentGivesNull() {
-        assertNull(Accident.fromDocument(null));
+        assertNull(AccidentDocumentMapper.fromDocument(null));
     }
 
     /*
      * Current behavior worth reporting: the mapper reads "time" with getLong(), which casts to Long.
      * A document whose time is stored as an Integer or a Double (for example a document typed by
      * hand in the Mongo shell, where numbers are doubles) makes the mapper throw, and the fallback
-     * branch for "other numbers" in Accident.fromDocument can never be reached.
+     * branch for "other numbers" in the mapper can never be reached.
      */
     @Test
     void integerTimeCurrentlyThrowsClassCastException() {
         Document document = new Document("time", 42);
 
-        assertThrows(ClassCastException.class, () -> Accident.fromDocument(document));
+        assertThrows(ClassCastException.class, () -> AccidentDocumentMapper.fromDocument(document));
     }
 
     @Test
     void doubleSeverityCurrentlyThrowsClassCastException() {
         Document document = new Document("time", 1L).append("severity", 2.0);
 
-        assertThrows(ClassCastException.class, () -> Accident.fromDocument(document));
+        assertThrows(ClassCastException.class, () -> AccidentDocumentMapper.fromDocument(document));
     }
 }

@@ -1,5 +1,7 @@
 package com.abbmd99.cars.server.config;
 
+import com.abbmd99.cars.common.persistence.MongoSettings;
+
 import java.time.Duration;
 import java.util.Map;
 
@@ -13,14 +15,11 @@ import java.util.Map;
  */
 public record ServerConfig(String mongoUri, Duration pollInterval) {
 
-    public static final String DEFAULT_MONGO_URI = "mongodb://localhost:27017";
+    public static final String DEFAULT_MONGO_URI = MongoSettings.DEFAULT_URI;
     public static final Duration DEFAULT_POLL_INTERVAL = Duration.ofMillis(3000);
 
     public static ServerConfig fromEnvironment(Map<String, String> environment) {
-        String uri = environment.get("CARS_MONGODB_URI");
-        if (uri == null || uri.isBlank()) {
-            uri = DEFAULT_MONGO_URI;
-        }
+        String uri = MongoSettings.resolveUri(environment);
 
         Duration interval = DEFAULT_POLL_INTERVAL;
         String rawInterval = environment.get("CARS_POLL_INTERVAL_MS");

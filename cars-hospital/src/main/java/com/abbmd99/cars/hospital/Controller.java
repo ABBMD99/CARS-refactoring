@@ -3,6 +3,7 @@ package com.abbmd99.cars.hospital;
 import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.model.Hospital;
+import com.abbmd99.cars.common.persistence.HospitalDocumentMapper;
 import com.jfoenix.controls.JFXListView;
 import com.jfoenix.controls.JFXTextArea;
 import com.jfoenix.controls.JFXTextField;
@@ -41,7 +42,7 @@ public class Controller {
             return;
         }
 
-        Hospital hospital = Hospital.fromDocument(hospitalDoc);
+        Hospital hospital = HospitalDocumentMapper.fromDocument(hospitalDoc);
         List<Accident> accidentList = hospital != null ? hospital.getAccidents() : Collections.emptyList();
 
         for (Accident accident : accidentList) {

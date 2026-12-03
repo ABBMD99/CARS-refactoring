@@ -1,6 +1,7 @@
 package com.abbmd99.cars.server.repository.mongo;
 
 import com.abbmd99.cars.common.model.Accident;
+import com.abbmd99.cars.common.persistence.AccidentDocumentMapper;
 import com.abbmd99.cars.server.repository.AccidentRepository;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
@@ -28,9 +29,9 @@ public class MongoAccidentRepository implements AccidentRepository {
     public List<Accident> findUnprocessed() {
         List<Accident> pending = new ArrayList<>();
         // try-with-resources releases the server-side cursor even if mapping fails
-        try (MongoCursor<Document> cursor = collection.find(eq("isProcessed", false)).iterator()) {
+        try (MongoCursor<Document> cursor = collection.find(eq(AccidentDocumentMapper.IS_PROCESSED, false)).iterator()) {
             while (cursor.hasNext()) {
-                Accident accident = Accident.fromDocument(cursor.next());
+                Accident accident = AccidentDocumentMapper.fromDocument(cursor.next());
                 if (accident != null && !accident.isProcessed()) {
                     pending.add(accident);
                 }
@@ -41,15 +42,15 @@ public class MongoAccidentRepository implements AccidentRepository {
 
     @Override
     public void save(Accident accident) {
-        Document document = accident.toDocument();
+        Document document = AccidentDocumentMapper.toDocument(accident);
         if (accident.getId() != null) {
             try {
-                collection.replaceOne(eq("_id", new ObjectId(accident.getId())), document);
+                collection.replaceOne(eq(AccidentDocumentMapper.ID, new ObjectId(accident.getId())), document);
                 return;
             } catch (IllegalArgumentException notAnObjectId) {
                 // fall through to the legacy lookup by patient name
             }
         }
-        collection.replaceOne(eq("patientName", accident.getPatientName()), document);
+        collection.replaceOne(eq(AccidentDocumentMapper.PATIENT_NAME, accident.getPatientName()), document);
     }
 }

@@ -2,16 +2,13 @@ package com.abbmd99.cars.common.model;
 
 import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.enums.Sex;
-import org.bson.Document;
-import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
  * Pure domain model representing an accident report.
- * Decoupled from MongoDB's legacy BasicDBObject.
+ * It has no dependency on the database: see AccidentDocumentMapper for the storage format.
  */
 public class Accident {
 
@@ -111,104 +108,6 @@ public class Accident {
 
     public void setSeverity(int severity) {
         this.severity = severity;
-    }
-
-    /**
-     * Converts domain entity to MongoDB Document.
-     */
-    public Document toDocument() {
-        Document doc = new Document();
-        if (id != null && !id.trim().isEmpty()) {
-            try {
-                doc.append("_id", new ObjectId(id));
-            } catch (IllegalArgumentException ignored) {
-                doc.append("_id", id);
-            }
-        }
-        doc.append("patientName", patientName)
-           .append("isProcessed", processed)
-           .append("injuries", injuries != null ? injuries : Collections.emptyList())
-           .append("time", time)
-           .append("description", description)
-           .append("hospitalName", hospitalName != null ? hospitalName.name() : null)
-           .append("sex", sex != null ? sex.name() : null)
-           .append("severity", severity);
-        return doc;
-    }
-
-    /**
-     * Backward-compatibility alias for legacy code expecting toDBObject().
-     */
-    public Document toDBObject() {
-        return toDocument();
-    }
-
-    /**
-     * Creates an Accident instance from a MongoDB Document.
-     */
-    public static Accident fromDocument(Document doc) {
-        if (doc == null) {
-            return null;
-        }
-
-        Accident accident = new Accident();
-        if (doc.get("_id") != null) {
-            accident.setId(doc.get("_id").toString());
-        }
-
-        accident.setPatientName(doc.getString("patientName"));
-
-        Boolean isProcessedVal = doc.getBoolean("isProcessed");
-        accident.setProcessed(isProcessedVal != null && isProcessedVal);
-
-        List<?> rawInjuries = doc.get("injuries", List.class);
-        List<String> injuryList = new ArrayList<>();
-        if (rawInjuries != null) {
-            for (Object obj : rawInjuries) {
-                if (obj != null) {
-                    injuryList.add(obj.toString());
-                }
-            }
-        }
-        accident.setInjuries(injuryList);
-
-        Long timeVal = doc.getLong("time");
-        if (timeVal == null) {
-            Object timeObj = doc.get("time");
-            if (timeObj instanceof Number) {
-                timeVal = ((Number) timeObj).longValue();
-            } else {
-                timeVal = System.currentTimeMillis();
-            }
-        }
-        accident.setTime(timeVal);
-
-        accident.setDescription(doc.getString("description"));
-
-        String hospStr = doc.getString("hospitalName");
-        if (hospStr != null) {
-            try {
-                accident.setHospitalName(HospitalName.valueOf(hospStr));
-            } catch (IllegalArgumentException ignored) {}
-        }
-
-        String sexStr = doc.getString("sex");
-        if (sexStr != null) {
-            accident.setSex(Sex.fromString(sexStr));
-        }
-
-        Integer sevVal = doc.getInteger("severity");
-        if (sevVal == null) {
-            Object sevObj = doc.get("severity");
-            if (sevObj instanceof Number) {
-                sevVal = ((Number) sevObj).intValue();
-            } else {
-                sevVal = 0;
-            }
-        }
-        accident.setSeverity(sevVal);
-
-        return accident;
     }
 
     @Override

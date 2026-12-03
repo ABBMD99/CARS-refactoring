@@ -5,6 +5,7 @@ import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.enums.Injuries;
 import com.abbmd99.cars.common.enums.Sex;
 import com.abbmd99.cars.common.model.Accident;
+import com.abbmd99.cars.common.persistence.AccidentDocumentMapper;
 import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXSlider;
 import com.jfoenix.controls.JFXTextArea;
@@ -174,7 +175,7 @@ public class Controller {
       System.out.println("Submitting accident report to MongoDB...");
       MongoDBBridge mongoDBBridge = new MongoDBBridge();
       Accident accident = new Accident(name, false, injuriesList, time, description, hospitalName, sex, level);
-      Document accidentDoc = accident.toDocument();
+      Document accidentDoc = AccidentDocumentMapper.toDocument(accident);
       mongoDBBridge.sendShit(accidentDoc);
       System.out.println("Accident report submitted.");
 

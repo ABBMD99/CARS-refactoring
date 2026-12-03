@@ -3,6 +3,7 @@ package com.abbmd99.cars.server.service;
 import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.enums.Sex;
 import com.abbmd99.cars.common.model.Accident;
+import com.abbmd99.cars.common.persistence.AccidentDocumentMapper;
 import com.abbmd99.cars.server.repository.mongo.MongoAccidentRepository;
 import com.abbmd99.cars.server.repository.mongo.MongoHospitalRepository;
 import com.abbmd99.cars.server.routing.HospitalSelector;
@@ -69,8 +70,8 @@ class AccidentProcessingIT {
 
     /** Inserts a report exactly like the reporting client does; returns the generated id. */
     private ObjectId submitReport(String patient, HospitalName requested) {
-        Document document = new Accident(patient, false, List.of("HEAD", "CHEST"), System.currentTimeMillis(),
-                "Car crash", requested, Sex.FEMALE, 1).toDocument();
+        Document document = AccidentDocumentMapper.toDocument(new Accident(patient, false, List.of("HEAD", "CHEST"),
+                System.currentTimeMillis(), "Car crash", requested, Sex.FEMALE, 1));
         accidentsCollection.insertOne(document);
         return document.getObjectId("_id");
     }

@@ -1,4 +1,7 @@
-package com.abbmd99.cars.common.model;
+package com.abbmd99.cars.common.persistence;
+
+import com.abbmd99.cars.common.model.Accident;
+import com.abbmd99.cars.common.model.Hospital;
 
 import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.enums.Sex;
@@ -12,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Characterization of the Hospital <-> MongoDB document format. */
-class HospitalDocumentMappingTest {
+class HospitalDocumentMapperTest {
 
     private static Accident patient(String name) {
         return new Accident(name, true, List.of("HEAD"), 1L, "d", HospitalName.HOSPITAL3, Sex.MALE, 1);
@@ -20,7 +23,7 @@ class HospitalDocumentMappingTest {
 
     @Test
     void writesFieldsInExpectedOrder() {
-        Document document = new Hospital(3, 7, 100, HospitalName.HOSPITAL3, List.of()).toDocument();
+        Document document = HospitalDocumentMapper.toDocument(new Hospital(3, 7, 100, HospitalName.HOSPITAL3, List.of()));
 
         assertEquals(List.of("id", "numPatients", "maxOccupancy", "hospitalName", "accidents"),
                 List.copyOf(document.keySet()));
@@ -35,7 +38,7 @@ class HospitalDocumentMappingTest {
     void embedsAccidentsAsDocuments() {
         Hospital hospital = new Hospital(3, 1, 100, HospitalName.HOSPITAL3, List.of(patient("Amina")));
 
-        List<?> embedded = hospital.toDocument().get("accidents", List.class);
+        List<?> embedded = HospitalDocumentMapper.toDocument(hospital).get("accidents", List.class);
 
         assertEquals(1, embedded.size());
         assertEquals("Amina", ((Document) embedded.get(0)).getString("patientName"));
@@ -45,7 +48,7 @@ class HospitalDocumentMappingTest {
     void roundTripPreservesAllFields() {
         Hospital original = new Hospital(3, 1, 100, HospitalName.HOSPITAL3, List.of(patient("Amina")));
 
-        Hospital copy = Hospital.fromDocument(original.toDocument());
+        Hospital copy = HospitalDocumentMapper.fromDocument(HospitalDocumentMapper.toDocument(original));
 
         assertEquals(3, copy.getId());
         assertEquals(1, copy.getNumPatients());
@@ -57,12 +60,12 @@ class HospitalDocumentMappingTest {
 
     @Test
     void missingMaxOccupancyDefaultsTo100() {
-        assertEquals(100, Hospital.fromDocument(new Document()).getMaxOccupancy());
+        assertEquals(100, HospitalDocumentMapper.fromDocument(new Document()).getMaxOccupancy());
     }
 
     @Test
     void missingCountsDefaultToZero() {
-        Hospital hospital = Hospital.fromDocument(new Document());
+        Hospital hospital = HospitalDocumentMapper.fromDocument(new Document());
 
         assertEquals(0, hospital.getId());
         assertEquals(0, hospital.getNumPatients());
@@ -72,13 +75,13 @@ class HospitalDocumentMappingTest {
 
     @Test
     void ignoresNonDocumentAccidentEntries() {
-        Document document = new Document("accidents", List.of("junk", patient("Amina").toDocument(), 42));
+        Document document = new Document("accidents", List.of("junk", AccidentDocumentMapper.toDocument(patient("Amina")), 42));
 
-        assertEquals(1, Hospital.fromDocument(document).getAccidents().size());
+        assertEquals(1, HospitalDocumentMapper.fromDocument(document).getAccidents().size());
     }
 
     @Test
     void nullDocumentGivesNull() {
-        assertNull(Hospital.fromDocument(null));
+        assertNull(HospitalDocumentMapper.fromDocument(null));
     }
 }

@@ -1,6 +1,7 @@
 package com.abbmd99.cars.server;
 
 import com.abbmd99.cars.common.model.Accident;
+import com.abbmd99.cars.common.persistence.MongoSettings;
 import com.abbmd99.cars.server.config.ServerConfig;
 import com.abbmd99.cars.server.repository.AccidentRepository;
 import com.abbmd99.cars.server.repository.HospitalRepository;
@@ -28,10 +29,6 @@ import java.lang.System.Logger.Level;
  */
 public class Main {
 
-    private static final String DATABASE = "CARS";
-    private static final String ACCIDENTS = "Accidents";
-    private static final String HOSPITALS = "Hospitals";
-
     public static void main(String[] args) {
         System.setProperty("java.util.logging.SimpleFormatter.format", "%1$tT %4$-7s %3$s - %5$s%6$s%n");
         Logger log = System.getLogger(Main.class.getName());
@@ -41,9 +38,9 @@ public class Main {
                 config.mongoUri(), config.pollInterval().toMillis());
 
         try (MongoClient client = MongoClients.create(config.mongoUri())) {
-            MongoDatabase database = client.getDatabase(DATABASE);
-            HospitalRepository hospitals = new MongoHospitalRepository(database.getCollection(HOSPITALS));
-            AccidentRepository accidents = new MongoAccidentRepository(database.getCollection(ACCIDENTS));
+            MongoDatabase database = client.getDatabase(MongoSettings.DATABASE);
+            HospitalRepository hospitals = new MongoHospitalRepository(database.getCollection(MongoSettings.HOSPITALS));
+            AccidentRepository accidents = new MongoAccidentRepository(database.getCollection(MongoSettings.ACCIDENTS));
 
             if (new HospitalSeeder().seedIfEmpty(hospitals)) {
                 log.log(Level.INFO, "Hospitals seeded.");
