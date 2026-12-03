@@ -84,10 +84,10 @@ class MongoAccidentReportRepositoryIT {
     }
 
     @Test
-    void currentlyReturnsTheRequestedHospitalBeforeProcessing() {
+    void returnsNothingBeforeTheServerHasProcessedTheReport() {
         String id = repository.submit(report());
 
-        assertEquals(Optional.of(HospitalName.HOSPITAL1), repository.findAssignedHospital(id));
+        assertEquals(Optional.empty(), repository.findAssignedHospital(id));
     }
 
     @Test

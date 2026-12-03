@@ -36,6 +36,7 @@ public class MongoAccidentReportRepository implements AccidentReportRepository {
         }
         Document found = accidents.find(eq(AccidentDocumentMapper.ID, new ObjectId(accidentId))).first();
         return Optional.ofNullable(AccidentDocumentMapper.fromDocument(found))
+                .filter(Accident::isProcessed)
                 .map(Accident::getHospitalName);
     }
 }

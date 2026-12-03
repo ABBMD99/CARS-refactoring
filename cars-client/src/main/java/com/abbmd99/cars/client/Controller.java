@@ -2,6 +2,7 @@ package com.abbmd99.cars.client;
 
 import com.abbmd99.cars.client.report.AccidentReportFactory;
 import com.abbmd99.cars.client.report.AssignmentPoller;
+import com.abbmd99.cars.client.report.DestinationMessage;
 import com.abbmd99.cars.client.repository.AccidentReportRepository;
 import com.abbmd99.cars.client.ui.BodyPartImages;
 import com.abbmd99.cars.client.util.Body;
@@ -113,8 +114,8 @@ public class Controller {
          }
       };
       submission.setOnSucceeded(event -> {
-         HospitalName destination = submission.getValue().orElse(accident.getHospitalName());
-         showAlert(Alert.AlertType.INFORMATION, "Report Dispatched Successfully", "Your Destination: " + destination);
+         showAlert(Alert.AlertType.INFORMATION, "Report Dispatched Successfully",
+               DestinationMessage.of(submission.getValue()));
          window().hide();
       });
       submission.setOnFailed(event -> {

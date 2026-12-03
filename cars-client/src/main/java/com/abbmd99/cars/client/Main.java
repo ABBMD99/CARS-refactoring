@@ -38,7 +38,7 @@ public class Main extends Application {
    public void start(Stage primaryStage) throws IOException {
       FXMLLoader loader = new FXMLLoader(getClass().getResource("/main.fxml"));
       loader.setControllerFactory(type -> new Controller(repository, new AccidentReportFactory(),
-            new AssignmentPoller(repository, Duration.ofMillis(1500), 1)));
+            new AssignmentPoller(repository, Duration.ofMillis(500), 20)));
       Parent root = loader.load();
 
       try (InputStream icon = getClass().getResourceAsStream("/img/Icon (1).png")) {
