@@ -47,13 +47,13 @@ public final class HospitalDocumentMapper {
         }
 
         Hospital hospital = new Hospital();
-        Integer id = document.getInteger(ID);
+        Integer id = DocumentValues.intOrNull(document, ID);
         hospital.setId(id != null ? id : 0);
 
-        Integer patients = document.getInteger(NUM_PATIENTS);
+        Integer patients = DocumentValues.intOrNull(document, NUM_PATIENTS);
         hospital.setNumPatients(patients != null ? patients : 0);
 
-        Integer maxOccupancy = document.getInteger(MAX_OCCUPANCY);
+        Integer maxOccupancy = DocumentValues.intOrNull(document, MAX_OCCUPANCY);
         hospital.setMaxOccupancy(maxOccupancy != null ? maxOccupancy : DEFAULT_MAX_OCCUPANCY);
 
         String hospitalName = document.getString(HOSPITAL_NAME);

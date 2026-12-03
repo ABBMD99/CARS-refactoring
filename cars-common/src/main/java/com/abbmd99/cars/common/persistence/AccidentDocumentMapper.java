@@ -79,16 +79,8 @@ public final class AccidentDocumentMapper {
         }
         accident.setInjuries(injuries);
 
-        Long time = document.getLong(TIME);
-        if (time == null) {
-            Object rawTime = document.get(TIME);
-            if (rawTime instanceof Number number) {
-                time = number.longValue();
-            } else {
-                time = System.currentTimeMillis();
-            }
-        }
-        accident.setTime(time);
+        Long time = DocumentValues.longOrNull(document, TIME);
+        accident.setTime(time != null ? time : System.currentTimeMillis());
 
         accident.setDescription(document.getString(DESCRIPTION));
 
@@ -106,12 +98,8 @@ public final class AccidentDocumentMapper {
             accident.setSex(Sex.fromString(sex));
         }
 
-        Integer severity = document.getInteger(SEVERITY);
-        if (severity == null) {
-            Object rawSeverity = document.get(SEVERITY);
-            severity = rawSeverity instanceof Number number ? number.intValue() : 0;
-        }
-        accident.setSeverity(severity);
+        Integer severity = DocumentValues.intOrNull(document, SEVERITY);
+        accident.setSeverity(severity != null ? severity : 0);
 
         return accident;
     }

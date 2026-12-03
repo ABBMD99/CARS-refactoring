@@ -13,7 +13,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -114,22 +113,29 @@ class AccidentDocumentMapperTest {
     }
 
     /*
-     * Current behavior worth reporting: the mapper reads "time" with getLong(), which casts to Long.
-     * A document whose time is stored as an Integer or a Double (for example a document typed by
-     * hand in the Mongo shell, where numbers are doubles) makes the mapper throw, and the fallback
-     * branch for "other numbers" in the mapper can never be reached.
+     * Bug LB8: numbers were read with getLong()/getInteger(), which cast and throw a
+     * ClassCastException when the stored number has another type (for example a document
+     * typed in the Mongo shell, where numbers are doubles). Any numeric type must be accepted.
      */
     @Test
-    void integerTimeCurrentlyThrowsClassCastException() {
-        Document document = new Document("time", 42);
-
-        assertThrows(ClassCastException.class, () -> AccidentDocumentMapper.fromDocument(document));
+    void integerTimeIsAccepted() {
+        assertEquals(42L, AccidentDocumentMapper.fromDocument(new Document("time", 42)).getTime());
     }
 
     @Test
-    void doubleSeverityCurrentlyThrowsClassCastException() {
-        Document document = new Document("time", 1L).append("severity", 2.0);
+    void doubleTimeIsAccepted() {
+        assertEquals(1_700_000_000_000L,
+                AccidentDocumentMapper.fromDocument(new Document("time", 1.7e12)).getTime());
+    }
 
-        assertThrows(ClassCastException.class, () -> AccidentDocumentMapper.fromDocument(document));
+    @Test
+    void doubleOrLongSeverityIsAccepted() {
+        assertEquals(2, AccidentDocumentMapper.fromDocument(new Document("time", 1L).append("severity", 2.0)).getSeverity());
+        assertEquals(3, AccidentDocumentMapper.fromDocument(new Document("time", 1L).append("severity", 3L)).getSeverity());
+    }
+
+    @Test
+    void nonNumericSeverityFallsBackToZero() {
+        assertEquals(0, AccidentDocumentMapper.fromDocument(new Document("time", 1L).append("severity", "high")).getSeverity());
     }
 }

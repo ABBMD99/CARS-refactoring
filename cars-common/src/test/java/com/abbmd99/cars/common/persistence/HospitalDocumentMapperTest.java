@@ -84,4 +84,16 @@ class HospitalDocumentMapperTest {
     void nullDocumentGivesNull() {
         assertNull(HospitalDocumentMapper.fromDocument(null));
     }
+
+    /** Bug LB8: numbers typed in the Mongo shell are stored as doubles; they must be accepted. */
+    @Test
+    void numbersStoredAsDoublesAreAccepted() {
+        Document document = new Document("id", 3.0).append("numPatients", 7.0).append("maxOccupancy", 100.0);
+
+        Hospital hospital = HospitalDocumentMapper.fromDocument(document);
+
+        assertEquals(3, hospital.getId());
+        assertEquals(7, hospital.getNumPatients());
+        assertEquals(100, hospital.getMaxOccupancy());
+    }
 }
