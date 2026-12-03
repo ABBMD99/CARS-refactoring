@@ -2,6 +2,8 @@
 
 ## Centralized Accident Report System (CARS) — Refactoring
 
+[![CI](https://github.com/ABBMD99/CARS-refactoring/actions/workflows/ci.yml/badge.svg)](https://github.com/ABBMD99/CARS-refactoring/actions/workflows/ci.yml)
+
 This repository documents the software engineering coursework on refactoring a legacy Java accident reporting system into a modern, enterprise-grade multi-module application adhering to clean architecture and SOLID principles.
 
 ### Architecture & Modules
@@ -27,4 +29,16 @@ Migrated from legacy `net.prosavage.*` to `com.abbmd99.cars`:
 - **Build Tool**: Apache Maven
 - **GUI Framework**: OpenJFX (JavaFX 17) + JFoenix Material Design
 - **Database**: MongoDB (Modern `mongodb-driver-sync` 4.11.1)
-- **Testing**: JUnit 5 (Jupiter) & Mockito
+- **Testing**: JUnit 5 (Jupiter) & Mockito, JaCoCo coverage
+- **CI**: GitHub Actions (`.github/workflows/ci.yml`)
+
+### Build and test
+
+Only a JDK 17 is required: the Maven Wrapper downloads the right Maven version.
+
+```powershell
+.\mvnw.cmd -B verify
+```
+
+On Linux/macOS use `./mvnw -B verify`. Coverage reports are written to
+`<module>/target/site/jacoco/index.html`.
