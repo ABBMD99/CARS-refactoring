@@ -10,7 +10,7 @@ import java.util.Set;
 
 public class AccidentReportFactory {
     private static final List<Body> REPORT_ORDER =
-            List.of(Body.HEAD, Body.LEFTARM, Body.CHEST, Body.LEFTLEG, Body.RIGHTLEG, Body.WAIST);
+            List.of(Body.HEAD, Body.LEFTARM, Body.RIGHTARM, Body.CHEST, Body.LEFTLEG, Body.RIGHTLEG, Body.WAIST);
 
     public Accident create(String patientName, String description, int severityLevel,
                            boolean maleSelected, boolean femaleSelected,

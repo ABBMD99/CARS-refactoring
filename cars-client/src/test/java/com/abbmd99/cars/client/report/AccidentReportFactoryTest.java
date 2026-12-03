@@ -41,6 +41,16 @@ class AccidentReportFactoryTest {
     }
 
     @Test
+    void rightArmIsRecorded() {
+        assertEquals(List.of("RIGHT_ARM"), AccidentReportFactory.injuriesFrom(EnumSet.of(Body.RIGHTARM)));
+    }
+
+    @Test
+    void everyBodyPartOfTheMapCanBeReported() {
+        assertEquals(Body.values().length, AccidentReportFactory.injuriesFrom(EnumSet.allOf(Body.class)).size());
+    }
+
+    @Test
     void noSelectionGivesNoInjuries() {
         assertTrue(AccidentReportFactory.injuriesFrom(EnumSet.noneOf(Body.class)).isEmpty());
     }
