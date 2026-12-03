@@ -56,11 +56,8 @@ public class Controller {
 
     @FXML
     public void onInfo() {
-        Label selected = patientList.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            return;
-        }
-        Optional<Accident> patient = model.findByName(selected.getText());
+        int selectedIndex = patientList.getSelectionModel().getSelectedIndex();
+        Optional<Accident> patient = model.patientAt(selectedIndex);
         patient.ifPresent(this::showDetails);
     }
 
