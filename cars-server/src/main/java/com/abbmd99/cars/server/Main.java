@@ -6,6 +6,7 @@ import com.abbmd99.cars.server.repository.HospitalRepository;
 import com.abbmd99.cars.server.repository.mongo.MongoAccidentRepository;
 import com.abbmd99.cars.server.repository.mongo.MongoAdmissionRepository;
 import com.abbmd99.cars.server.repository.mongo.MongoHospitalRepository;
+import com.abbmd99.cars.server.repository.mongo.MongoIndexes;
 import com.abbmd99.cars.server.routing.HospitalSelector;
 import com.abbmd99.cars.server.seed.HospitalSeeder;
 import com.abbmd99.cars.server.service.AccidentMonitor;
@@ -19,13 +20,6 @@ import org.bson.Document;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 
-/**
- * Entry point of the CARS routing server.
- *
- * This class is the composition root: the only place that knows the concrete classes.
- * It reads the configuration, creates the MongoDB client and the repositories, wires them
- * into the service and starts the monitoring loop. All the logic lives in other classes.
- */
 public class Main {
 
     public static void main(String[] args) {
@@ -38,6 +32,7 @@ public class Main {
 
         try (MongoClient client = MongoClients.create(config.mongoUri())) {
             MongoDatabase database = client.getDatabase(MongoSettings.DATABASE);
+            MongoIndexes.ensure(database);
 
             HospitalRepository hospitals = new MongoHospitalRepository(database.getCollection(MongoSettings.HOSPITALS));
             if (new HospitalSeeder().seedIfEmpty(hospitals)) {
@@ -56,10 +51,6 @@ public class Main {
         log.log(Level.INFO, "CARS Server stopped.");
     }
 
-    /**
-     * Wires the routing service on a database. Shared by {@link #main} and the integration
-     * tests, so the tests exercise exactly the production wiring.
-     */
     static AccidentProcessor createProcessor(MongoClient client, MongoDatabase database) {
         MongoCollection<Document> hospitalCollection = database.getCollection(MongoSettings.HOSPITALS);
         MongoCollection<Document> accidentCollection = database.getCollection(MongoSettings.ACCIDENTS);
@@ -70,7 +61,6 @@ public class Main {
                 new HospitalSelector());
     }
 
-    /** On Ctrl+C or 'docker stop', end the loop and let try-with-resources close the client. */
     private static void stopGracefullyOnShutdown(AccidentMonitor monitor, Thread mainThread) {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             monitor.stop();
