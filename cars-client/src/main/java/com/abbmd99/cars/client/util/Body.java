@@ -1,20 +1,24 @@
 package com.abbmd99.cars.client.util;
 
+import com.abbmd99.cars.common.enums.Injuries;
+
 public enum Body {
 
-   HEAD(false), CHEST(false), RIGHTARM(false), LEFTARM(false), WAIST(false), RIGHTLEG(false), LEFTLEG(false);
+    HEAD(Injuries.HEAD),
+    CHEST(Injuries.CHEST),
+    RIGHTARM(Injuries.RIGHT_ARM),
+    LEFTARM(Injuries.LEFT_ARM),
+    WAIST(Injuries.TORSO),
+    RIGHTLEG(Injuries.RIGHT_LEG),
+    LEFTLEG(Injuries.LEFT_LEG);
 
-   private boolean status;
+    private final Injuries injury;
 
-   Body(boolean status) {
-      this.status = status;
-   }
+    Body(Injuries injury) {
+        this.injury = injury;
+    }
 
-   public boolean isStatus() {
-      return status;
-   }
-
-   public void setStatus(boolean status) {
-      this.status = status;
-   }
+    public Injuries injury() {
+        return injury;
+    }
 }

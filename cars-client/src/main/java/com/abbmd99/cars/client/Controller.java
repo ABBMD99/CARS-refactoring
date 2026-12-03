@@ -1,15 +1,17 @@
 package com.abbmd99.cars.client;
 
+import com.abbmd99.cars.client.report.AccidentReportFactory;
+import com.abbmd99.cars.client.report.AssignmentPoller;
+import com.abbmd99.cars.client.repository.AccidentReportRepository;
+import com.abbmd99.cars.client.ui.BodyPartImages;
 import com.abbmd99.cars.client.util.Body;
 import com.abbmd99.cars.common.enums.HospitalName;
-import com.abbmd99.cars.common.enums.Injuries;
-import com.abbmd99.cars.common.enums.Sex;
 import com.abbmd99.cars.common.model.Accident;
-import com.abbmd99.cars.common.persistence.AccidentDocumentMapper;
 import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXSlider;
 import com.jfoenix.controls.JFXTextArea;
 import com.jfoenix.controls.JFXTextField;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -17,13 +19,22 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
-import org.bson.Document;
+import javafx.stage.Window;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.EnumSet;
+import java.util.Optional;
+import java.util.Set;
 
 public class Controller {
+
+   private static final String SELECTED_STYLE = "-fx-background-color: #27ae60; -fx-background-radius: 10;";
+   private static final String UNSELECTED_STYLE = "-fx-background-color:  #0984e3; -fx-background-radius: 10;";
+
+   private final AccidentReportRepository repository;
+   private final AccidentReportFactory factory;
+   private final AssignmentPoller poller;
+   private final Set<Body> selectedParts = EnumSet.noneOf(Body.class);
 
    @FXML
    public AnchorPane pageOne, pageTwo, pageThree;
@@ -35,168 +46,99 @@ public class Controller {
    public ToggleButton femaleToggle, maleToggle;
    public ImageView headButton, chestButton, leftArmButton, rightArmButton, rightLegButton, leftLegButton, waistButton;
 
+   public Controller(AccidentReportRepository repository, AccidentReportFactory factory, AssignmentPoller poller) {
+      this.repository = repository;
+      this.factory = factory;
+      this.poller = poller;
+   }
+
+   @FXML
+   public void initialize() {
+      bindBodyPart(headButton, Body.HEAD);
+      bindBodyPart(chestButton, Body.CHEST);
+      bindBodyPart(waistButton, Body.WAIST);
+      bindBodyPart(leftArmButton, Body.LEFTARM);
+      bindBodyPart(rightArmButton, Body.RIGHTARM);
+      bindBodyPart(rightLegButton, Body.RIGHTLEG);
+      bindBodyPart(leftLegButton, Body.LEFTLEG);
+   }
+
+   private void bindBodyPart(ImageView view, Body part) {
+      view.setOnMouseClicked(event -> {
+         boolean selected = !selectedParts.contains(part);
+         if (selected) {
+            selectedParts.add(part);
+         } else {
+            selectedParts.remove(part);
+         }
+         view.setImage(new Image(new File(BodyPartImages.path(part, selected)).getPath()));
+      });
+   }
+
    @FXML
    public void toggleClicked() {
-      if (maleToggle.isSelected()) {
-         maleToggle.setStyle("-fx-background-color: #27ae60; -fx-background-radius: 10;");
-      }
-      if (femaleToggle.isSelected()) {
-         femaleToggle.setStyle("-fx-background-color: #27ae60; -fx-background-radius: 10;");
-      }
-      if (!maleToggle.isSelected()) {
-         maleToggle.setStyle("-fx-background-color:  #0984e3; -fx-background-radius: 10;");
-      }
-      if (!femaleToggle.isSelected()) {
-         femaleToggle.setStyle("-fx-background-color:  #0984e3; -fx-background-radius: 10;");
-      }
+      maleToggle.setStyle(maleToggle.isSelected() ? SELECTED_STYLE : UNSELECTED_STYLE);
+      femaleToggle.setStyle(femaleToggle.isSelected() ? SELECTED_STYLE : UNSELECTED_STYLE);
    }
 
    public void onInfoNextClick() {
-      pageOne.setOpacity(0);
-      pageThree.setOpacity(0);
-      pageTwo.setOpacity(1);
-      pageTwo.toFront();
-
-      headButton.setOnMouseClicked(t -> {
-         if (Body.HEAD.isStatus()) {
-            Body.HEAD.setStatus(false);
-            headButton.setImage(new Image(new File("/img/HeadRegular.png").getPath()));
-         } else {
-            Body.HEAD.setStatus(true);
-            headButton.setImage(new Image(new File("/img/headRed.png").getPath()));
-         }
-      });
-      chestButton.setOnMouseClicked(t -> {
-         if (Body.CHEST.isStatus()) {
-            Body.CHEST.setStatus(false);
-            chestButton.setImage(new Image(new File("/img/ChestRegular.png").getPath()));
-         } else {
-            Body.CHEST.setStatus(true);
-            chestButton.setImage(new Image(new File("/img/ChestRed.png").getPath()));
-         }
-      });
-      waistButton.setOnMouseClicked(t -> {
-         if (Body.WAIST.isStatus()) {
-            Body.WAIST.setStatus(false);
-            waistButton.setImage(new Image(new File("/img/AbdomenRegular.png").getPath()));
-         } else {
-            Body.WAIST.setStatus(true);
-            waistButton.setImage(new Image(new File("/img/AbdomenRed.png").getPath()));
-         }
-      });
-      leftArmButton.setOnMouseClicked(t -> {
-         if (Body.LEFTARM.isStatus()) {
-            Body.LEFTARM.setStatus(false);
-            leftArmButton.setImage(new Image(new File("/img/LeftArmRegular.png").getPath()));
-         } else {
-            Body.LEFTARM.setStatus(true);
-            leftArmButton.setImage(new Image(new File("/img/LeftArmRed.png").getPath()));
-         }
-      });
-      rightArmButton.setOnMouseClicked(t -> {
-         if (Body.RIGHTARM.isStatus()) {
-            Body.RIGHTARM.setStatus(false);
-            rightArmButton.setImage(new Image(new File("/img/ArmRegular.png").getPath()));
-         } else {
-            Body.RIGHTARM.setStatus(true);
-            rightArmButton.setImage(new Image(new File("/img/RightArmRed.png").getPath()));
-         }
-      });
-      rightLegButton.setOnMouseClicked(t -> {
-         if (Body.RIGHTLEG.isStatus()) {
-            Body.RIGHTLEG.setStatus(false);
-            rightLegButton.setImage(new Image(new File("/img/RightLegRegular.png").getPath()));
-         } else {
-            Body.RIGHTLEG.setStatus(true);
-            rightLegButton.setImage(new Image((new File("/img/RightLegRed.png").getPath())));
-         }
-      });
-      leftLegButton.setOnMouseClicked(t -> {
-         if (Body.LEFTLEG.isStatus()) {
-            Body.LEFTLEG.setStatus(false);
-            leftLegButton.setImage(new Image(new File("/img/LeftLegRegular.png").getPath()));
-         } else {
-            Body.LEFTLEG.setStatus(true);
-            leftLegButton.setImage(new Image(new File("/img/LeftLegRed.png").getPath()));
-         }
-      });
+      showPage(pageTwo);
    }
 
    public void onDescNextClick() {
-      pageOne.setOpacity(0);
-      pageTwo.setOpacity(0);
-      pageThree.setOpacity(1);
-      pageThree.toFront();
+      showPage(pageThree);
+   }
+
+   private void showPage(AnchorPane page) {
+      for (AnchorPane each : new AnchorPane[]{pageOne, pageTwo, pageThree}) {
+         each.setOpacity(each == page ? 1 : 0);
+      }
+      page.toFront();
    }
 
    public void onSubmitButtonClick() {
-      String name = nameInfoTextField.getText();
-      long time = System.currentTimeMillis();
-      String description = descriptionTextArea.getText();
-      int level = (int) levelSlider.getValue();
-      HospitalName hospitalName;
-      if (level == 1) {
-         hospitalName = HospitalName.HOSPITAL1;
-      } else if (level == 2) {
-         hospitalName = HospitalName.HOSPITAL3;
-      } else if (level == 3) {
-         hospitalName = HospitalName.HOSPITAL5;
-      } else {
-         hospitalName = HospitalName.HOSPITAL6;
-      }
-      Sex sex;
-      if (maleToggle.isSelected()) {
-         sex = Sex.MALE;
-      } else if (femaleToggle.isSelected()) {
-         sex = Sex.FEMALE;
-      } else {
-         sex = Sex.OTHER;
-      }
-      List<String> injuriesList = new ArrayList<>();
-      if (Body.HEAD.isStatus()) {
-         injuriesList.add(Injuries.HEAD.name());
-      }
-      if (Body.LEFTARM.isStatus()) {
-         injuriesList.add(Injuries.LEFT_ARM.name());
-      }
-      if (Body.CHEST.isStatus()) {
-         injuriesList.add(Injuries.CHEST.name());
-      }
-      if (Body.LEFTLEG.isStatus()) {
-         injuriesList.add(Injuries.LEFT_LEG.name());
-      }
-      if (Body.RIGHTLEG.isStatus()) {
-         injuriesList.add(Injuries.RIGHT_LEG.name());
-      }
-      if (Body.WAIST.isStatus()) {
-         injuriesList.add(Injuries.TORSO.name());
-      }
+      Accident accident = factory.create(
+            nameInfoTextField.getText(),
+            descriptionTextArea.getText(),
+            (int) levelSlider.getValue(),
+            maleToggle.isSelected(),
+            femaleToggle.isSelected(),
+            selectedParts,
+            System.currentTimeMillis());
 
-      System.out.println("Submitting accident report to MongoDB...");
-      MongoDBBridge mongoDBBridge = new MongoDBBridge();
-      Accident accident = new Accident(name, false, injuriesList, time, description, hospitalName, sex, level);
-      Document accidentDoc = AccidentDocumentMapper.toDocument(accident);
-      mongoDBBridge.sendShit(accidentDoc);
-      System.out.println("Accident report submitted.");
+      Task<Optional<HospitalName>> submission = new Task<>() {
+         @Override
+         protected Optional<HospitalName> call() {
+            String id = repository.submit(accident);
+            return poller.waitForAssignment(id);
+         }
+      };
+      submission.setOnSucceeded(event -> {
+         HospitalName destination = submission.getValue().orElse(accident.getHospitalName());
+         showAlert(Alert.AlertType.INFORMATION, "Report Dispatched Successfully", "Your Destination: " + destination);
+         window().hide();
+      });
+      submission.setOnFailed(event -> {
+         submitButton.setDisable(false);
+         showAlert(Alert.AlertType.ERROR, "The report could not be sent",
+               "Please check the connection and try again.\n" + submission.getException().getMessage());
+      });
 
-      try {
-         Thread.sleep(1500);
-      } catch (InterruptedException ex) {
-         Thread.currentThread().interrupt();
-      }
+      submitButton.setDisable(true);
+      Thread worker = new Thread(submission, "submit-report");
+      worker.setDaemon(true);
+      worker.start();
+   }
 
-      HospitalName destinationHospital = mongoDBBridge.getNewInfo(accidentDoc);
-      if (destinationHospital == null) {
-         destinationHospital = hospitalName;
-      }
-
-      // Replaced Swing JOptionPane/JDialog with native JavaFX Alert
-      Alert alert = new Alert(Alert.AlertType.INFORMATION);
+   private void showAlert(Alert.AlertType type, String header, String content) {
+      Alert alert = new Alert(type);
       alert.setTitle("Accident Destination");
-      alert.setHeaderText("Report Dispatched Successfully");
-      alert.setContentText("Your Destination: " + destinationHospital);
+      alert.setHeaderText(header);
+      alert.setContentText(content);
       alert.showAndWait();
+   }
 
-      Main.stopApp();
+   private Window window() {
+      return submitButton.getScene().getWindow();
    }
 }
