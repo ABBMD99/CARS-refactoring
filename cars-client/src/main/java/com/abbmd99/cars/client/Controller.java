@@ -21,7 +21,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Window;
 
-import java.io.File;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
@@ -71,7 +70,7 @@ public class Controller {
          } else {
             selectedParts.remove(part);
          }
-         view.setImage(new Image(new File(BodyPartImages.path(part, selected)).getPath()));
+         view.setImage(new Image(BodyPartImages.url(part, selected).toExternalForm()));
       });
    }
 

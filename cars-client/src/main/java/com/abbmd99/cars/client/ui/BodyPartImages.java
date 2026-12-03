@@ -12,7 +12,7 @@ public final class BodyPartImages {
     }
 
     private static final Map<Body, Pair> PATHS = new EnumMap<>(Map.of(
-            Body.HEAD, new Pair("/img/HeadRegular.png", "/img/headRed.png"),
+            Body.HEAD, new Pair("/img/HeadRegular.png", "/img/HeadRed.png"),
             Body.CHEST, new Pair("/img/ChestRegular.png", "/img/ChestRed.png"),
             Body.WAIST, new Pair("/img/AbdomenRegular.png", "/img/AbdomenRed.png"),
             Body.LEFTARM, new Pair("/img/LeftArmRegular.png", "/img/LeftArmRed.png"),
