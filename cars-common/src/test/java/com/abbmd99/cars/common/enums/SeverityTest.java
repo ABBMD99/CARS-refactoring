@@ -15,6 +15,12 @@ class SeverityTest {
         assertEquals(value, expected.getValue());
     }
 
+    @ParameterizedTest(name = "{0} -> \"{1}\"")
+    @CsvSource({"NORMAL, Normal", "MILD, Mild", "MODERATE, Moderate", "SEVERE, Severe"})
+    void labelForEachLevel(Severity severity, String expectedLabel) {
+        assertEquals(expectedLabel, severity.label());
+    }
+
     @ParameterizedTest(name = "{0} -> NORMAL")
     @ValueSource(ints = {-1, 4, 99})
     void unknownValueFallsBackToNormal(int value) {

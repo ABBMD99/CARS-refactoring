@@ -1,22 +1,25 @@
 package com.abbmd99.cars.common.enums;
 
-/**
- * Severity levels for accident reports.
- */
 public enum Severity {
-    NORMAL(0),
-    MILD(1),
-    MODERATE(2),
-    SEVERE(3);
+    NORMAL(0, "Normal"),
+    MILD(1, "Mild"),
+    MODERATE(2, "Moderate"),
+    SEVERE(3, "Severe");
 
     private final int severity;
+    private final String label;
 
-    Severity(int severity) {
+    Severity(int severity, String label) {
         this.severity = severity;
+        this.label = label;
     }
 
     public int getValue() {
         return this.severity;
+    }
+
+    public String label() {
+        return label;
     }
 
     public static Severity fromValue(int value) {
