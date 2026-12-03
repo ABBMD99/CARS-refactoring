@@ -22,8 +22,9 @@ class PatientDetailsTest {
     }
 
     @Test
-    void injuriesTextCurrentlyEndsWithASeparator() {
-        assertEquals("HEAD, CHEST, ", PatientDetails.injuriesText(List.of("HEAD", "CHEST")));
+    void injuriesAreSeparatedWithoutATrailingSeparator() {
+        assertEquals("HEAD, CHEST", PatientDetails.injuriesText(List.of("HEAD", "CHEST")));
+        assertEquals("HEAD", PatientDetails.injuriesText(List.of("HEAD")));
         assertEquals("", PatientDetails.injuriesText(null));
     }
 }

@@ -18,13 +18,7 @@ public final class PatientDetails {
     }
 
     public static String injuriesText(List<String> injuries) {
-        StringBuilder text = new StringBuilder();
-        if (injuries != null) {
-            for (String injury : injuries) {
-                text.append(injury).append(", ");
-            }
-        }
-        return text.toString();
+        return injuries == null ? "" : String.join(", ", injuries);
     }
 
     public static String timeText(long epochMillis) {
