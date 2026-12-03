@@ -21,9 +21,6 @@ public abstract class AccidentRepositoryContract {
     /** Stores a new accident the way the reporting client does; returns the generated id. */
     protected abstract String store(Accident accident);
 
-    /** Reads an accident back directly from storage. */
-    protected abstract Accident load(String id);
-
     @BeforeEach
     void setUpRepository() {
         repository = createEmptyRepository();
@@ -48,21 +45,5 @@ public abstract class AccidentRepositoryContract {
 
         assertEquals(List.of("Pending"), pending.stream().map(Accident::getPatientName).toList());
         assertTrue(pending.get(0).getId() != null, "the id is read back so the accident can be saved later");
-    }
-
-    @Test
-    void saveUpdatesTheStoredAccident() {
-        String id = store(accident("Amina", false));
-        Accident pending = repository.findUnprocessed().get(0);
-        pending.setProcessed(true);
-        pending.setHospitalName(HospitalName.HOSPITAL5);
-
-        repository.save(pending);
-
-        assertTrue(repository.findUnprocessed().isEmpty());
-        Accident stored = load(id);
-        assertTrue(stored.isProcessed());
-        assertEquals(HospitalName.HOSPITAL5, stored.getHospitalName());
-        assertEquals(List.of("HEAD"), stored.getInjuries());
     }
 }

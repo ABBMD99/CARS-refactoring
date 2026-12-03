@@ -5,6 +5,7 @@ import com.abbmd99.cars.common.enums.Sex;
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.model.Hospital;
 import com.abbmd99.cars.server.repository.InMemoryAccidentRepository;
+import com.abbmd99.cars.server.repository.InMemoryAdmissionRepository;
 import com.abbmd99.cars.server.repository.InMemoryHospitalRepository;
 import com.abbmd99.cars.server.routing.HospitalSelector;
 import com.abbmd99.cars.server.seed.HospitalSeeder;
@@ -21,7 +22,9 @@ class AccidentProcessorTest {
 
     private final InMemoryAccidentRepository accidents = new InMemoryAccidentRepository();
     private final InMemoryHospitalRepository hospitals = new InMemoryHospitalRepository();
-    private final AccidentProcessor processor = new AccidentProcessor(accidents, hospitals, new HospitalSelector());
+    private final InMemoryAdmissionRepository admissions = new InMemoryAdmissionRepository(accidents, hospitals);
+    private final AccidentProcessor processor =
+            new AccidentProcessor(accidents, hospitals, admissions, new HospitalSelector());
 
     private static Accident report(String name, HospitalName requested) {
         return new Accident(name, false, List.of("HEAD"), 1_700_000_000_000L, "desc", requested, Sex.MALE, 1);
@@ -62,7 +65,7 @@ class AccidentProcessorTest {
         assertEquals(0, processor.processPending());
 
         assertFalse(accidents.load(id).orElseThrow().isProcessed());
-        assertEquals(0, hospitals.saveCount());
+        assertEquals(0, admissions.count());
     }
 
     @Test

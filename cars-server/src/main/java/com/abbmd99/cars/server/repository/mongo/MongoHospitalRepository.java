@@ -9,7 +9,6 @@ import org.bson.Document;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.mongodb.client.model.Filters.eq;
 import static com.mongodb.client.model.Sorts.ascending;
 
 /** MongoDB implementation of {@link HospitalRepository}. */
@@ -38,11 +37,6 @@ public class MongoHospitalRepository implements HospitalRepository {
             }
         }
         return hospitals;
-    }
-
-    @Override
-    public void save(Hospital hospital) {
-        collection.replaceOne(eq(HospitalDocumentMapper.ID, hospital.getId()), HospitalDocumentMapper.toDocument(hospital));
     }
 
     @Override

@@ -1,11 +1,10 @@
 package com.abbmd99.cars.server;
 
-import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.persistence.MongoSettings;
 import com.abbmd99.cars.server.config.ServerConfig;
-import com.abbmd99.cars.server.repository.AccidentRepository;
 import com.abbmd99.cars.server.repository.HospitalRepository;
 import com.abbmd99.cars.server.repository.mongo.MongoAccidentRepository;
+import com.abbmd99.cars.server.repository.mongo.MongoAdmissionRepository;
 import com.abbmd99.cars.server.repository.mongo.MongoHospitalRepository;
 import com.abbmd99.cars.server.routing.HospitalSelector;
 import com.abbmd99.cars.server.seed.HospitalSeeder;
@@ -39,14 +38,13 @@ public class Main {
 
         try (MongoClient client = MongoClients.create(config.mongoUri())) {
             MongoDatabase database = client.getDatabase(MongoSettings.DATABASE);
-            HospitalRepository hospitals = new MongoHospitalRepository(database.getCollection(MongoSettings.HOSPITALS));
-            AccidentRepository accidents = new MongoAccidentRepository(database.getCollection(MongoSettings.ACCIDENTS));
 
+            HospitalRepository hospitals = new MongoHospitalRepository(database.getCollection(MongoSettings.HOSPITALS));
             if (new HospitalSeeder().seedIfEmpty(hospitals)) {
                 log.log(Level.INFO, "Hospitals seeded.");
             }
 
-            AccidentProcessor processor = new AccidentProcessor(accidents, hospitals, new HospitalSelector());
+            AccidentProcessor processor = createProcessor(client, database);
             AccidentMonitor monitor = new AccidentMonitor(processor::processPending, config.pollInterval());
             stopGracefullyOnShutdown(monitor, Thread.currentThread());
 
@@ -56,6 +54,20 @@ public class Main {
             log.log(Level.ERROR, "Fatal error in CARS Server: " + fatal.getMessage(), fatal);
         }
         log.log(Level.INFO, "CARS Server stopped.");
+    }
+
+    /**
+     * Wires the routing service on a database. Shared by {@link #main} and the integration
+     * tests, so the tests exercise exactly the production wiring.
+     */
+    static AccidentProcessor createProcessor(MongoClient client, MongoDatabase database) {
+        MongoCollection<Document> hospitalCollection = database.getCollection(MongoSettings.HOSPITALS);
+        MongoCollection<Document> accidentCollection = database.getCollection(MongoSettings.ACCIDENTS);
+        return new AccidentProcessor(
+                new MongoAccidentRepository(accidentCollection),
+                new MongoHospitalRepository(hospitalCollection),
+                new MongoAdmissionRepository(client, hospitalCollection, accidentCollection),
+                new HospitalSelector());
     }
 
     /** On Ctrl+C or 'docker stop', end the loop and let try-with-resources close the client. */
@@ -69,18 +81,5 @@ public class Main {
                 Thread.currentThread().interrupt();
             }
         }, "cars-shutdown"));
-    }
-
-    /**
-     * Former static entry point, kept only so the original characterization tests keep running
-     * unchanged against the new design. Use {@link AccidentProcessor} instead.
-     */
-    @Deprecated(forRemoval = true)
-    public static void processAccident(Accident accident,
-                                       MongoCollection<Document> hospitalCollection,
-                                       MongoCollection<Document> accidentsCollection) {
-        new AccidentProcessor(new MongoAccidentRepository(accidentsCollection),
-                new MongoHospitalRepository(hospitalCollection),
-                new HospitalSelector()).process(accident);
     }
 }

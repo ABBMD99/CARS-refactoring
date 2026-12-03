@@ -2,8 +2,10 @@ package com.abbmd99.cars.server.repository.mongo;
 
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.persistence.AccidentDocumentMapper;
+import com.abbmd99.cars.common.persistence.MongoSettings;
 import com.abbmd99.cars.server.repository.AccidentRepository;
 import com.abbmd99.cars.server.repository.AccidentRepositoryContract;
+import com.abbmd99.cars.server.repository.AdmissionRepositoryContract;
 import com.abbmd99.cars.server.repository.HospitalRepository;
 import com.abbmd99.cars.server.repository.HospitalRepositoryContract;
 import com.abbmd99.cars.server.support.MongoContainers;
@@ -51,11 +53,17 @@ class MongoRepositoriesIT {
         return client.getDatabase("it_" + UUID.randomUUID().toString().replace("-", ""));
     }
 
+    static String insertLikeTheClient(MongoCollection<Document> collection, Accident accident) {
+        Document document = AccidentDocumentMapper.toDocument(accident);
+        collection.insertOne(document); // the driver adds the generated _id to the document
+        return document.getObjectId("_id").toHexString();
+    }
+
     @Nested
     class Hospitals extends HospitalRepositoryContract {
         @Override
         protected HospitalRepository createEmptyRepository() {
-            return new MongoHospitalRepository(freshDatabase().getCollection("Hospitals"));
+            return new MongoHospitalRepository(freshDatabase().getCollection(MongoSettings.HOSPITALS));
         }
     }
 
@@ -65,20 +73,38 @@ class MongoRepositoriesIT {
 
         @Override
         protected AccidentRepository createEmptyRepository() {
-            collection = freshDatabase().getCollection("Accidents");
+            collection = freshDatabase().getCollection(MongoSettings.ACCIDENTS);
             return new MongoAccidentRepository(collection);
         }
 
         @Override
         protected String store(Accident accident) {
-            Document document = AccidentDocumentMapper.toDocument(accident);
-            collection.insertOne(document); // the driver adds the generated _id to the document
-            return document.getObjectId("_id").toHexString();
+            return insertLikeTheClient(collection, accident);
+        }
+    }
+
+    @Nested
+    class Admissions extends AdmissionRepositoryContract {
+        private MongoCollection<Document> accidentCollection;
+
+        @Override
+        protected void createEmptyRepositories() {
+            MongoDatabase database = freshDatabase();
+            accidentCollection = database.getCollection(MongoSettings.ACCIDENTS);
+            MongoCollection<Document> hospitalCollection = database.getCollection(MongoSettings.HOSPITALS);
+            accidents = new MongoAccidentRepository(accidentCollection);
+            hospitals = new MongoHospitalRepository(hospitalCollection);
+            admissions = new MongoAdmissionRepository(client, hospitalCollection, accidentCollection);
+        }
+
+        @Override
+        protected String store(Accident accident) {
+            return insertLikeTheClient(accidentCollection, accident);
         }
 
         @Override
         protected Accident load(String id) {
-            return AccidentDocumentMapper.fromDocument(collection.find(eq("_id", new ObjectId(id))).first());
+            return AccidentDocumentMapper.fromDocument(accidentCollection.find(eq("_id", new ObjectId(id))).first());
         }
     }
 }

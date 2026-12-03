@@ -5,6 +5,7 @@ import com.abbmd99.cars.common.enums.Sex;
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.persistence.AccidentDocumentMapper;
 import com.abbmd99.cars.server.repository.mongo.MongoAccidentRepository;
+import com.abbmd99.cars.server.repository.mongo.MongoAdmissionRepository;
 import com.abbmd99.cars.server.repository.mongo.MongoHospitalRepository;
 import com.abbmd99.cars.server.routing.HospitalSelector;
 import com.abbmd99.cars.server.seed.HospitalSeeder;
@@ -65,6 +66,7 @@ class AccidentProcessingIT {
         MongoHospitalRepository hospitals = new MongoHospitalRepository(hospitalsCollection);
         new HospitalSeeder().seedIfEmpty(hospitals);
         processor = new AccidentProcessor(new MongoAccidentRepository(accidentsCollection), hospitals,
+                new MongoAdmissionRepository(client, hospitalsCollection, accidentsCollection),
                 new HospitalSelector());
     }
 

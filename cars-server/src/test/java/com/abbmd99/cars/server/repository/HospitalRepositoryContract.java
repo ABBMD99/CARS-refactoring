@@ -1,7 +1,6 @@
 package com.abbmd99.cars.server.repository;
 
 import com.abbmd99.cars.common.enums.HospitalName;
-import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.model.Hospital;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,24 +52,6 @@ public abstract class HospitalRepositoryContract {
                 hospital(2, HospitalName.HOSPITAL2)));
 
         assertEquals(List.of(1, 2, 3), repository.findAll().stream().map(Hospital::getId).toList());
-    }
-
-    @Test
-    void saveReplacesHospitalById() {
-        repository.insertAll(List.of(hospital(1, HospitalName.HOSPITAL1), hospital(2, HospitalName.HOSPITAL2)));
-        Hospital updated = repository.findAll().get(0);
-        updated.setNumPatients(5);
-        Accident patient = new Accident();
-        patient.setPatientName("Amina");
-        updated.addAccident(patient);
-
-        repository.save(updated);
-
-        Hospital reloaded = repository.findAll().get(0);
-        assertEquals(5, reloaded.getNumPatients());
-        assertEquals("Amina", reloaded.getAccidents().get(0).getPatientName());
-        assertEquals(0, repository.findAll().get(1).getNumPatients(), "other hospitals are untouched");
-        assertEquals(2, repository.count());
     }
 
     @Test

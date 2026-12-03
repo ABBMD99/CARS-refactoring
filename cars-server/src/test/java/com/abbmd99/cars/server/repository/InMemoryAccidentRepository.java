@@ -35,22 +35,12 @@ public class InMemoryAccidentRepository implements AccidentRepository {
                 .toList();
     }
 
-    @Override
-    public void save(Accident accident) {
-        if (accident.getId() != null && accidentsById.containsKey(accident.getId())) {
-            accidentsById.put(accident.getId(), copy(accident));
-            return;
+    /** Used by {@link InMemoryAdmissionRepository}: replaces the stored accident with the same id. */
+    void replace(Accident accident) {
+        if (accident.getId() == null || !accidentsById.containsKey(accident.getId())) {
+            throw new IllegalArgumentException("unknown accident id: " + accident.getId());
         }
-        // same fallback as the MongoDB implementation: replace the first accident with that patient name
-        accidentsById.entrySet().stream()
-                .filter(entry -> entry.getValue().getPatientName() != null
-                        && entry.getValue().getPatientName().equals(accident.getPatientName()))
-                .findFirst()
-                .ifPresent(entry -> {
-                    Accident replacement = copy(accident);
-                    replacement.setId(entry.getKey());
-                    entry.setValue(replacement);
-                });
+        accidentsById.put(accident.getId(), copy(accident));
     }
 
     static Accident copy(Accident source) {

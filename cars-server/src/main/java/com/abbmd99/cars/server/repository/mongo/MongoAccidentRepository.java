@@ -6,7 +6,6 @@ import com.abbmd99.cars.server.repository.AccidentRepository;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
 import org.bson.Document;
-import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,19 +37,5 @@ public class MongoAccidentRepository implements AccidentRepository {
             }
         }
         return pending;
-    }
-
-    @Override
-    public void save(Accident accident) {
-        Document document = AccidentDocumentMapper.toDocument(accident);
-        if (accident.getId() != null) {
-            try {
-                collection.replaceOne(eq(AccidentDocumentMapper.ID, new ObjectId(accident.getId())), document);
-                return;
-            } catch (IllegalArgumentException notAnObjectId) {
-                // fall through to the legacy lookup by patient name
-            }
-        }
-        collection.replaceOne(eq(AccidentDocumentMapper.PATIENT_NAME, accident.getPatientName()), document);
     }
 }

@@ -3,6 +3,7 @@ package com.abbmd99.cars.server.service;
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.model.Hospital;
 import com.abbmd99.cars.server.repository.AccidentRepository;
+import com.abbmd99.cars.server.repository.AdmissionRepository;
 import com.abbmd99.cars.server.repository.HospitalRepository;
 import com.abbmd99.cars.server.routing.HospitalSelector;
 
@@ -24,11 +25,14 @@ public class AccidentProcessor {
 
     private final AccidentRepository accidents;
     private final HospitalRepository hospitals;
+    private final AdmissionRepository admissions;
     private final HospitalSelector selector;
 
-    public AccidentProcessor(AccidentRepository accidents, HospitalRepository hospitals, HospitalSelector selector) {
+    public AccidentProcessor(AccidentRepository accidents, HospitalRepository hospitals,
+                             AdmissionRepository admissions, HospitalSelector selector) {
         this.accidents = accidents;
         this.hospitals = hospitals;
+        this.admissions = admissions;
         this.selector = selector;
     }
 
@@ -68,8 +72,7 @@ public class AccidentProcessor {
         hospital.setNumPatients(hospital.getNumPatients() + 1);
         hospital.addAccident(accident);
 
-        hospitals.save(hospital);
-        accidents.save(accident);
+        admissions.admit(accident, hospital); // both changes, atomically
 
         LOG.log(Level.INFO, "Assigned patient ''{0}'' to {1}", accident.getPatientName(), hospital.getHospitalName());
         return true;

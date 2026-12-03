@@ -17,7 +17,6 @@ import java.util.TreeMap;
 public class InMemoryHospitalRepository implements HospitalRepository {
 
     private final Map<Integer, Hospital> hospitalsById = new TreeMap<>();
-    private int saveCount;
 
     @Override
     public long count() {
@@ -32,22 +31,17 @@ public class InMemoryHospitalRepository implements HospitalRepository {
                 .toList();
     }
 
-    @Override
-    public void save(Hospital hospital) {
-        if (hospitalsById.containsKey(hospital.getId())) {
-            hospitalsById.put(hospital.getId(), copy(hospital));
-            saveCount++;
+    /** Used by {@link InMemoryAdmissionRepository}: replaces the stored hospital with the same id. */
+    void replace(Hospital hospital) {
+        if (!hospitalsById.containsKey(hospital.getId())) {
+            throw new IllegalArgumentException("unknown hospital id: " + hospital.getId());
         }
+        hospitalsById.put(hospital.getId(), copy(hospital));
     }
 
     @Override
     public void insertAll(List<Hospital> hospitals) {
         hospitals.forEach(hospital -> hospitalsById.put(hospital.getId(), copy(hospital)));
-    }
-
-    /** Test helper: number of successful {@link #save} calls. */
-    public int saveCount() {
-        return saveCount;
     }
 
     static Hospital copy(Hospital source) {

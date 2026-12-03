@@ -28,10 +28,29 @@ class InMemoryRepositoriesContractTest {
         protected String store(Accident accident) {
             return fake.store(accident);
         }
+    }
+
+    @Nested
+    class Admissions extends AdmissionRepositoryContract {
+        private InMemoryAccidentRepository accidentFake;
+
+        @Override
+        protected void createEmptyRepositories() {
+            accidentFake = new InMemoryAccidentRepository();
+            InMemoryHospitalRepository hospitalFake = new InMemoryHospitalRepository();
+            accidents = accidentFake;
+            hospitals = hospitalFake;
+            admissions = new InMemoryAdmissionRepository(accidentFake, hospitalFake);
+        }
+
+        @Override
+        protected String store(Accident accident) {
+            return accidentFake.store(accident);
+        }
 
         @Override
         protected Accident load(String id) {
-            return fake.load(id).orElseThrow();
+            return accidentFake.load(id).orElseThrow();
         }
     }
 }
