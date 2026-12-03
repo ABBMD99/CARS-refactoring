@@ -1,159 +1,89 @@
 package com.abbmd99.cars.server;
 
-import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.model.Accident;
-import com.abbmd99.cars.common.model.Hospital;
+import com.abbmd99.cars.server.config.ServerConfig;
+import com.abbmd99.cars.server.repository.AccidentRepository;
+import com.abbmd99.cars.server.repository.HospitalRepository;
+import com.abbmd99.cars.server.repository.mongo.MongoAccidentRepository;
+import com.abbmd99.cars.server.repository.mongo.MongoHospitalRepository;
 import com.abbmd99.cars.server.routing.HospitalSelector;
+import com.abbmd99.cars.server.seed.HospitalSeeder;
+import com.abbmd99.cars.server.service.AccidentMonitor;
+import com.abbmd99.cars.server.service.AccidentProcessor;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
-import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
 import org.bson.Document;
-import org.bson.types.ObjectId;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-import static com.mongodb.client.model.Filters.eq;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 /**
- * CARS Central Routing Server.
- * Upgraded to Java 17 and MongoDB 4.x Driver Sync.
+ * Entry point of the CARS routing server.
+ *
+ * This class is the composition root: the only place that knows the concrete classes.
+ * It reads the configuration, creates the MongoDB client and the repositories, wires them
+ * into the service and starts the monitoring loop. All the logic lives in other classes.
  */
 public class Main {
 
-    private static volatile boolean running = true;
-    private static final HospitalSelector HOSPITAL_SELECTOR = new HospitalSelector();
+    private static final String DATABASE = "CARS";
+    private static final String ACCIDENTS = "Accidents";
+    private static final String HOSPITALS = "Hospitals";
 
     public static void main(String[] args) {
-        System.out.println("Starting CARS Server...");
-        String mongoUri = resolveMongoUri();
+        System.setProperty("java.util.logging.SimpleFormatter.format", "%1$tT %4$-7s %3$s - %5$s%6$s%n");
+        Logger log = System.getLogger(Main.class.getName());
 
-        try (MongoClient mongoClient = MongoClients.create(mongoUri)) {
-            MongoDatabase database = mongoClient.getDatabase("CARS");
-            MongoCollection<Document> accidentsCollection = database.getCollection("Accidents");
-            MongoCollection<Document> hospitalsCollection = database.getCollection("Hospitals");
+        ServerConfig config = ServerConfig.fromEnvironment(System.getenv());
+        log.log(Level.INFO, "Starting CARS Server (MongoDB: {0}, poll interval: {1} ms)",
+                config.mongoUri(), config.pollInterval().toMillis());
 
-            seedHospitalsIfEmpty(hospitalsCollection);
+        try (MongoClient client = MongoClients.create(config.mongoUri())) {
+            MongoDatabase database = client.getDatabase(DATABASE);
+            HospitalRepository hospitals = new MongoHospitalRepository(database.getCollection(HOSPITALS));
+            AccidentRepository accidents = new MongoAccidentRepository(database.getCollection(ACCIDENTS));
 
-            System.out.println("CARS Server started successfully. Monitoring accidents...");
-            runMonitoringLoop(accidentsCollection, hospitalsCollection);
-        } catch (Exception ex) {
-            System.err.println("Fatal error in CARS Server: " + ex.getMessage());
-            ex.printStackTrace();
+            if (new HospitalSeeder().seedIfEmpty(hospitals)) {
+                log.log(Level.INFO, "Hospitals seeded.");
+            }
+
+            AccidentProcessor processor = new AccidentProcessor(accidents, hospitals, new HospitalSelector());
+            AccidentMonitor monitor = new AccidentMonitor(processor::processPending, config.pollInterval());
+            stopGracefullyOnShutdown(monitor, Thread.currentThread());
+
+            log.log(Level.INFO, "CARS Server started. Monitoring accidents...");
+            monitor.run();
+        } catch (RuntimeException fatal) {
+            log.log(Level.ERROR, "Fatal error in CARS Server: " + fatal.getMessage(), fatal);
         }
+        log.log(Level.INFO, "CARS Server stopped.");
     }
 
-    private static String resolveMongoUri() {
-        String mongoUri = System.getenv("CARS_MONGODB_URI");
-        if (mongoUri == null || mongoUri.trim().isEmpty()) {
-            System.out.println("CARS_MONGODB_URI not set. Using default: mongodb://localhost:27017");
-            return "mongodb://localhost:27017";
-        }
-        return mongoUri;
-    }
-
-    private static void seedHospitalsIfEmpty(MongoCollection<Document> hospitalsCollection) {
-        if (hospitalsCollection.countDocuments() == 0) {
-            System.out.println("Seeding initial hospital data...");
-            hospitalsCollection.insertOne(new Hospital(1, 99, 100, HospitalName.HOSPITAL1, Collections.emptyList()).toDocument());
-            hospitalsCollection.insertOne(new Hospital(2, 100, 100, HospitalName.HOSPITAL2, Collections.emptyList()).toDocument());
-            hospitalsCollection.insertOne(new Hospital(3, 0, 100, HospitalName.HOSPITAL3, Collections.emptyList()).toDocument());
-            hospitalsCollection.insertOne(new Hospital(4, 0, 100, HospitalName.HOSPITAL4, Collections.emptyList()).toDocument());
-            hospitalsCollection.insertOne(new Hospital(5, 0, 100, HospitalName.HOSPITAL5, Collections.emptyList()).toDocument());
-            hospitalsCollection.insertOne(new Hospital(6, 0, 100, HospitalName.HOSPITAL6, Collections.emptyList()).toDocument());
-            System.out.println("Hospitals seeded.");
-        }
+    /** On Ctrl+C or 'docker stop', end the loop and let try-with-resources close the client. */
+    private static void stopGracefullyOnShutdown(AccidentMonitor monitor, Thread mainThread) {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            monitor.stop();
+            mainThread.interrupt();
+            try {
+                mainThread.join(5_000);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+        }, "cars-shutdown"));
     }
 
     /**
-     * Non-recursive monitoring loop to avoid StackOverflowError.
+     * Former static entry point, kept only so the original characterization tests keep running
+     * unchanged against the new design. Use {@link AccidentProcessor} instead.
      */
-    public static void runMonitoringLoop(MongoCollection<Document> accidentsCollection,
-                                         MongoCollection<Document> hospitalsCollection) {
-        while (running && !Thread.currentThread().isInterrupted()) {
-            try {
-                Thread.sleep(3000);
-            } catch (InterruptedException ex) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-
-            try {
-                checkAndProcessAccidents(accidentsCollection, hospitalsCollection);
-            } catch (Exception ex) {
-                System.err.println("Error during accident check cycle: " + ex.getMessage());
-            }
-        }
-    }
-
-    public static void checkAndProcessAccidents(MongoCollection<Document> accidentsCollection,
-                                               MongoCollection<Document> hospitalsCollection) {
-        // Query unprocessed accidents
-        try (MongoCursor<Document> cursor = accidentsCollection.find(eq("isProcessed", false)).iterator()) {
-            while (cursor.hasNext()) {
-                Document doc = cursor.next();
-                Accident accident = Accident.fromDocument(doc);
-                if (accident != null && !accident.isProcessed()) {
-                    processAccident(accident, hospitalsCollection, accidentsCollection);
-                }
-            }
-        }
-    }
-
+    @Deprecated(forRemoval = true)
     public static void processAccident(Accident accident,
                                        MongoCollection<Document> hospitalCollection,
                                        MongoCollection<Document> accidentsCollection) {
-        System.out.println("Processing Accident for patient: " + accident.getPatientName());
-
-        List<Hospital> hospitals = new ArrayList<>();
-        for (Document doc : hospitalCollection.find()) {
-            Hospital h = Hospital.fromDocument(doc);
-            if (h != null) {
-                hospitals.add(h);
-            }
-        }
-
-        if (hospitals.isEmpty()) {
-            System.err.println("No hospitals available in database.");
-            return;
-        }
-
-        Hospital hospitalToUse = HOSPITAL_SELECTOR.select(accident.getHospitalName(), hospitals).orElseThrow();
-        if (hospitalToUse.isFull()) {
-            System.err.println("Warning: All hospitals are currently at full capacity! Assigning to: " + hospitalToUse.getHospitalName());
-        }
-
-        System.out.println("Assigned patient '" + accident.getPatientName() + "' to " + hospitalToUse.getHospitalName());
-
-        // Update accident
-        accident.setHospitalName(hospitalToUse.getHospitalName());
-        accident.setProcessed(true);
-
-        // Update hospital patient count and accident record
-        hospitalToUse.setNumPatients(hospitalToUse.getNumPatients() + 1);
-        hospitalToUse.addAccident(accident);
-
-        // Persist hospital update
-        hospitalCollection.replaceOne(eq("id", hospitalToUse.getId()), hospitalToUse.toDocument());
-
-        // Persist accident update
-        if (accident.getId() != null) {
-            try {
-                accidentsCollection.replaceOne(eq("_id", new ObjectId(accident.getId())), accident.toDocument());
-            } catch (IllegalArgumentException e) {
-                accidentsCollection.replaceOne(eq("patientName", accident.getPatientName()), accident.toDocument());
-            }
-        } else {
-            accidentsCollection.replaceOne(eq("patientName", accident.getPatientName()), accident.toDocument());
-        }
-
-        System.out.println("Accident processed successfully.");
-    }
-
-    public static void stopServer() {
-        running = false;
+        new AccidentProcessor(new MongoAccidentRepository(accidentsCollection),
+                new MongoHospitalRepository(hospitalCollection),
+                new HospitalSelector()).process(accident);
     }
 }

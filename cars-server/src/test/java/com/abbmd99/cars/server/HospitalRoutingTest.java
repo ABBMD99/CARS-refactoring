@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Answers.RETURNS_SELF;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -208,11 +209,15 @@ class HospitalRoutingTest {
         return accident;
     }
 
-    /** A mocked Hospitals collection whose find() yields the given hospitals in order. */
+    /**
+     * A mocked Hospitals collection whose find() yields the given hospitals in order.
+     * RETURNS_SELF lets chained calls such as find().sort(...) return the same result set.
+     */
+    @SuppressWarnings("unchecked")
     private static MongoCollection<Document> hospitalsCollectionReturning(Hospital... hospitals) {
         List<Document> documents = Arrays.stream(hospitals).map(Hospital::toDocument).toList();
         MongoCollection<Document> collection = mock();
-        FindIterable<Document> results = mock();
+        FindIterable<Document> results = mock(FindIterable.class, RETURNS_SELF);
         when(collection.find()).thenReturn(results);
         when(results.iterator()).thenAnswer(invocation -> cursorOver(documents));
         return collection;
