@@ -18,6 +18,7 @@
         <module>cars-client</module>
         <module>cars-server</module>
         <module>cars-hospital</module>
+        <module>cars-api</module>
     </modules>
 
     <properties>
@@ -38,6 +39,7 @@
         <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
         <maven.failsafe.plugin.version>3.2.3</maven.failsafe.plugin.version>
         <testcontainers.version>2.0.5</testcontainers.version>
+        <jackson.version>2.23.0</jackson.version>
     </properties>
 
     <dependencyManagement>
@@ -103,6 +105,12 @@
                 <artifactId>mockito-junit-jupiter</artifactId>
                 <version>${mockito.version}</version>
                 <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
             </dependency>
 
             <dependency>

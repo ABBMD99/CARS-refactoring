@@ -1,9 +1,9 @@
 package com.abbmd99.cars.client.report;
 
 import com.abbmd99.cars.client.util.Body;
-import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.enums.Sex;
 import com.abbmd99.cars.common.model.Accident;
+import com.abbmd99.cars.common.triage.TriagePolicy;
 
 import java.util.List;
 import java.util.Set;
@@ -16,16 +16,7 @@ public class AccidentReportFactory {
                            boolean maleSelected, boolean femaleSelected,
                            Set<Body> selectedParts, long time) {
         return new Accident(patientName, false, injuriesFrom(selectedParts), time, description,
-                requestedHospitalFor(severityLevel), sexFrom(maleSelected, femaleSelected), severityLevel);
-    }
-
-    public static HospitalName requestedHospitalFor(int severityLevel) {
-        return switch (severityLevel) {
-            case 1 -> HospitalName.HOSPITAL1;
-            case 2 -> HospitalName.HOSPITAL3;
-            case 3 -> HospitalName.HOSPITAL5;
-            default -> HospitalName.HOSPITAL6;
-        };
+                TriagePolicy.requestedHospitalFor(severityLevel), sexFrom(maleSelected, femaleSelected), severityLevel);
     }
 
     public static Sex sexFrom(boolean maleSelected, boolean femaleSelected) {

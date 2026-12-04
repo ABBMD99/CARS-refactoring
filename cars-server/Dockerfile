@@ -8,6 +8,7 @@ COPY cars-common/pom.xml cars-common/
 COPY cars-server/pom.xml cars-server/
 COPY cars-client/pom.xml cars-client/
 COPY cars-hospital/pom.xml cars-hospital/
+COPY cars-api/pom.xml cars-api/
 RUN mvn -B -q -pl cars-server -am dependency:go-offline
 
 COPY cars-common/src cars-common/src

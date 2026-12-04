@@ -20,12 +20,6 @@ class AccidentReportFactoryTest {
 
     private final AccidentReportFactory factory = new AccidentReportFactory();
 
-    @ParameterizedTest(name = "severity {0} -> {1}")
-    @CsvSource({"0, HOSPITAL6", "1, HOSPITAL1", "2, HOSPITAL3", "3, HOSPITAL5", "7, HOSPITAL6"})
-    void severitySelectsRequestedHospital(int severity, HospitalName expected) {
-        assertEquals(expected, AccidentReportFactory.requestedHospitalFor(severity));
-    }
-
     @ParameterizedTest(name = "male={0}, female={1} -> {2}")
     @CsvSource({"true, false, MALE", "false, true, FEMALE", "false, false, OTHER", "true, true, MALE"})
     void sexComesFromTheToggles(boolean male, boolean female, Sex expected) {
