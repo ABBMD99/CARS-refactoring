@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Characterization of the Hospital <-> MongoDB document format. */
 class HospitalDocumentMapperTest {
 
     private static Accident patient(String name) {
@@ -85,7 +84,6 @@ class HospitalDocumentMapperTest {
         assertNull(HospitalDocumentMapper.fromDocument(null));
     }
 
-    /** Bug LB8: numbers typed in the Mongo shell are stored as doubles; they must be accepted. */
     @Test
     void numbersStoredAsDoublesAreAccepted() {
         Document document = new Document("id", 3.0).append("numPatients", 7.0).append("maxOccupancy", 100.0);

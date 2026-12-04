@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The routing service, tested with in-memory repositories (fast, no database). */
 class AccidentProcessorTest {
 
     private final InMemoryAccidentRepository accidents = new InMemoryAccidentRepository();
@@ -79,7 +78,6 @@ class AccidentProcessorTest {
         assertEquals(2, storedHospital(HospitalName.HOSPITAL3).getNumPatients());
     }
 
-    /** End-to-end scenario on the seeded data: HOSPITAL1 starts at 99/100 and HOSPITAL2 is full. */
     @Test
     void secondPatientGoesToNextHospitalOnceRequestedHospitalIsFull() {
         new HospitalSeeder().seedIfEmpty(hospitals);

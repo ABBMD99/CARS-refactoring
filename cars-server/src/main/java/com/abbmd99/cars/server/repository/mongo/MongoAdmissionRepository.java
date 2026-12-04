@@ -15,13 +15,6 @@ import java.util.Objects;
 
 import static com.mongodb.client.model.Filters.eq;
 
-/**
- * Admission inside a multi-document transaction: the hospital update and the accident update
- * are committed together, or rolled back together if anything fails.
- *
- * MongoDB transactions require a replica set (a single-node replica set is enough;
- * see docker-compose.yml).
- */
 public class MongoAdmissionRepository implements AdmissionRepository {
 
     private final MongoClient client;
@@ -38,8 +31,6 @@ public class MongoAdmissionRepository implements AdmissionRepository {
 
     @Override
     public void admit(Accident processedAccident, Hospital updatedHospital) {
-        // Accidents always come from the database, so they always have an id. The former
-        // fallback "replace by patient name" could overwrite another patient's record.
         ObjectId accidentId = new ObjectId(Objects.requireNonNull(processedAccident.getId(), "accident id"));
 
         try (ClientSession session = client.startSession()) {

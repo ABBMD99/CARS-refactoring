@@ -10,16 +10,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Contract every {@link HospitalRepository} must respect.
- * The same tests run against the in-memory test double and against MongoDB, which proves
- * the test double can safely stand in for the real implementation in unit tests.
- */
 public abstract class HospitalRepositoryContract {
 
     protected HospitalRepository repository;
 
-    /** Returns a new, empty repository for each test. */
     protected abstract HospitalRepository createEmptyRepository();
 
     @BeforeEach

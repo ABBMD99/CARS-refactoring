@@ -1,15 +1,9 @@
 package com.abbmd99.cars.common.enums;
 
-/**
- * Patient sex identification.
- */
 public enum Sex {
     MALE,
     FEMALE,
-    OTHER,
-    ATTACK_HELICOPTER,
-    TEACUP,
-    TAKAGI_SAN;
+    OTHER;
 
     public static Sex fromString(String value) {
         if (value == null) {

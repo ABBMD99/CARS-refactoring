@@ -27,7 +27,6 @@
         <maven.compiler.target>17</maven.compiler.target>
         <java.version>17</java.version>
 
-        <!-- Library Versions -->
         <javafx.version>17.0.13</javafx.version>
         <javafx.plugin.version>0.0.8</javafx.plugin.version>
         <mongodb.driver.version>4.11.1</mongodb.driver.version>
@@ -43,14 +42,12 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Shared Common Module -->
             <dependency>
                 <groupId>com.abbmd99.cars</groupId>
                 <artifactId>cars-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
-            <!-- MongoDB Driver Sync (4.x) -->
             <dependency>
                 <groupId>org.mongodb</groupId>
                 <artifactId>mongodb-driver-sync</artifactId>
@@ -62,7 +59,6 @@
                 <version>${mongodb.driver.version}</version>
             </dependency>
 
-            <!-- OpenJFX (JavaFX 17) -->
             <dependency>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-controls</artifactId>
@@ -84,14 +80,12 @@
                 <version>${javafx.version}</version>
             </dependency>
 
-            <!-- JFoenix Material Design -->
             <dependency>
                 <groupId>com.jfoenix</groupId>
                 <artifactId>jfoenix</artifactId>
                 <version>${jfoenix.version}</version>
             </dependency>
 
-            <!-- Testing: JUnit 5 & Mockito -->
             <dependency>
                 <groupId>org.junit.jupiter</groupId>
                 <artifactId>junit-jupiter</artifactId>
@@ -111,7 +105,6 @@
                 <scope>test</scope>
             </dependency>
 
-            <!-- Testcontainers: integration tests against a real MongoDB in Docker -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>
@@ -133,9 +126,6 @@
                         <source>17</source>
                         <target>17</target>
                         <encoding>UTF-8</encoding>
-                        <includes>
-                            <include>com/abbmd99/cars/**/*.java</include>
-                        </includes>
                     </configuration>
                 </plugin>
                 <plugin>
@@ -152,7 +142,6 @@
         </pluginManagement>
 
         <plugins>
-            <!-- Code coverage: report written to <module>/target/site/jacoco/index.html -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -174,8 +163,6 @@
                 </executions>
             </plugin>
 
-            <!-- Integration tests (*IT.java) run in the 'integration-test' phase of 'mvn verify'.
-                 They reuse the JaCoCo agent (argLine), so their coverage is included in the report. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>

@@ -26,11 +26,6 @@ import java.util.UUID;
 
 import static com.mongodb.client.model.Filters.eq;
 
-/**
- * Integration tests: the same repository contracts, run against a real MongoDB started in Docker.
- * Each test uses its own database, so tests never see each other's data.
- * Skipped automatically when Docker is not available.
- */
 @Testcontainers(disabledWithoutDocker = true)
 class MongoRepositoriesIT {
 
@@ -55,7 +50,7 @@ class MongoRepositoriesIT {
 
     static String insertLikeTheClient(MongoCollection<Document> collection, Accident accident) {
         Document document = AccidentDocumentMapper.toDocument(accident);
-        collection.insertOne(document); // the driver adds the generated _id to the document
+        collection.insertOne(document);
         return document.getObjectId("_id").toHexString();
     }
 

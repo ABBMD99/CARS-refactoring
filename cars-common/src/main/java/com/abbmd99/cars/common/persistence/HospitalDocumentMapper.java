@@ -1,6 +1,5 @@
 package com.abbmd99.cars.common.persistence;
 
-import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.model.Accident;
 import com.abbmd99.cars.common.model.Hospital;
 import org.bson.Document;
@@ -8,7 +7,6 @@ import org.bson.Document;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Converts between the {@link Hospital} domain object and its MongoDB document. */
 public final class HospitalDocumentMapper {
 
     public static final String ID = "id";
@@ -17,7 +15,6 @@ public final class HospitalDocumentMapper {
     public static final String HOSPITAL_NAME = "hospitalName";
     public static final String ACCIDENTS = "accidents";
 
-    /** Capacity used when a stored hospital has none. */
     public static final int DEFAULT_MAX_OCCUPANCY = 100;
 
     private HospitalDocumentMapper() {
@@ -56,14 +53,7 @@ public final class HospitalDocumentMapper {
         Integer maxOccupancy = DocumentValues.intOrNull(document, MAX_OCCUPANCY);
         hospital.setMaxOccupancy(maxOccupancy != null ? maxOccupancy : DEFAULT_MAX_OCCUPANCY);
 
-        String hospitalName = document.getString(HOSPITAL_NAME);
-        if (hospitalName != null) {
-            try {
-                hospital.setHospitalName(HospitalName.valueOf(hospitalName));
-            } catch (IllegalArgumentException unknownHospital) {
-                // unknown names are ignored
-            }
-        }
+        DocumentValues.hospitalNameOf(document, HOSPITAL_NAME).ifPresent(hospital::setHospitalName);
 
         List<?> rawAccidents = document.get(ACCIDENTS, List.class);
         List<Accident> accidents = new ArrayList<>();

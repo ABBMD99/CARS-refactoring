@@ -15,10 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Characterization of the Accident <-> MongoDB document format.
- * The three applications share this format through the database, so it must not change by accident.
- */
 class AccidentDocumentMapperTest {
 
     private static Accident sampleAccident() {
@@ -112,11 +108,6 @@ class AccidentDocumentMapperTest {
         assertNull(AccidentDocumentMapper.fromDocument(null));
     }
 
-    /*
-     * Bug LB8: numbers were read with getLong()/getInteger(), which cast and throw a
-     * ClassCastException when the stored number has another type (for example a document
-     * typed in the Mongo shell, where numbers are doubles). Any numeric type must be accepted.
-     */
     @Test
     void integerTimeIsAccepted() {
         assertEquals(42L, AccidentDocumentMapper.fromDocument(new Document("time", 42)).getTime());

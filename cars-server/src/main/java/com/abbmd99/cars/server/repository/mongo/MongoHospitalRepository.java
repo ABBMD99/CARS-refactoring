@@ -11,7 +11,6 @@ import java.util.List;
 
 import static com.mongodb.client.model.Sorts.ascending;
 
-/** MongoDB implementation of {@link HospitalRepository}. */
 public class MongoHospitalRepository implements HospitalRepository {
 
     private final MongoCollection<Document> collection;
@@ -28,8 +27,6 @@ public class MongoHospitalRepository implements HospitalRepository {
     @Override
     public List<Hospital> findAll() {
         List<Hospital> hospitals = new ArrayList<>();
-        // An explicit sort: without it MongoDB does not guarantee any order,
-        // and the order is the routing priority.
         for (Document document : collection.find().sort(ascending(HospitalDocumentMapper.ID))) {
             Hospital hospital = HospitalDocumentMapper.fromDocument(document);
             if (hospital != null) {
@@ -45,6 +42,6 @@ public class MongoHospitalRepository implements HospitalRepository {
             return;
         }
         List<Document> documents = hospitals.stream().map(HospitalDocumentMapper::toDocument).toList();
-        collection.insertMany(documents); // one round trip instead of one insert per hospital
+        collection.insertMany(documents);
     }
 }

@@ -5,9 +5,6 @@ import com.abbmd99.cars.common.enums.HospitalName;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Pure domain model representing a hospital and its capacity.
- */
 public class Hospital {
 
     private int id;
@@ -75,21 +72,11 @@ public class Hospital {
         this.accidents.add(accident);
     }
 
-    /**
-     * Checks if hospital has reached capacity.
-     */
     public boolean isFull() {
         if (maxOccupancy <= 0) {
             return false;
         }
         return numPatients >= maxOccupancy;
-    }
-
-    /**
-     * Backward-compatibility alias for legacy code calling isfull().
-     */
-    public boolean isfull() {
-        return isFull();
     }
 
     @Override

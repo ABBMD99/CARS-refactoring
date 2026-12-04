@@ -5,34 +5,25 @@ import com.abbmd99.cars.common.persistence.MongoSettings;
 import java.time.Duration;
 import java.util.Map;
 
-/**
- * Configuration of the routing server, read once at start-up from environment variables.
- *
- * <ul>
- *     <li>{@code CARS_MONGODB_URI} – MongoDB connection string (default {@value #DEFAULT_MONGO_URI})</li>
- *     <li>{@code CARS_POLL_INTERVAL_MS} – delay between two checks for new accidents (default 3000 ms)</li>
- * </ul>
- */
 public record ServerConfig(String mongoUri, Duration pollInterval) {
 
     public static final String DEFAULT_MONGO_URI = MongoSettings.DEFAULT_URI;
     public static final Duration DEFAULT_POLL_INTERVAL = Duration.ofMillis(3000);
 
     public static ServerConfig fromEnvironment(Map<String, String> environment) {
-        String uri = MongoSettings.resolveUri(environment);
+        return new ServerConfig(MongoSettings.resolveUri(environment),
+                pollIntervalOf(environment.get("CARS_POLL_INTERVAL_MS")));
+    }
 
-        Duration interval = DEFAULT_POLL_INTERVAL;
-        String rawInterval = environment.get("CARS_POLL_INTERVAL_MS");
-        if (rawInterval != null && !rawInterval.isBlank()) {
-            try {
-                long millis = Long.parseLong(rawInterval.trim());
-                if (millis >= 0) {
-                    interval = Duration.ofMillis(millis);
-                }
-            } catch (NumberFormatException ignored) {
-                // keep the default; an invalid value must not stop the server
-            }
+    private static Duration pollIntervalOf(String rawInterval) {
+        if (rawInterval == null || rawInterval.isBlank()) {
+            return DEFAULT_POLL_INTERVAL;
         }
-        return new ServerConfig(uri, interval);
+        try {
+            long millis = Long.parseLong(rawInterval.trim());
+            return millis >= 0 ? Duration.ofMillis(millis) : DEFAULT_POLL_INTERVAL;
+        } catch (NumberFormatException notANumber) {
+            return DEFAULT_POLL_INTERVAL;
+        }
     }
 }

@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class SexTest {
@@ -22,5 +24,15 @@ class SexTest {
     @Test
     void unknownBecomesOther() {
         assertEquals(Sex.OTHER, Sex.fromString("robot"));
+    }
+
+    @Test
+    void onlyMeaningfulValuesExist() {
+        assertEquals(List.of(Sex.MALE, Sex.FEMALE, Sex.OTHER), List.of(Sex.values()));
+    }
+
+    @Test
+    void documentsStoredWithARemovedValueAreReadAsOther() {
+        assertEquals(Sex.OTHER, Sex.fromString("ATTACK_HELICOPTER"));
     }
 }

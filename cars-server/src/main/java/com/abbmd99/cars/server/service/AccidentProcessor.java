@@ -12,13 +12,6 @@ import java.lang.System.Logger.Level;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Application service: routes every pending accident to a hospital.
- *
- * It orchestrates the work (read, decide, update, save) but owns neither the routing rule
- * ({@link HospitalSelector}) nor the storage technology (the repositories are interfaces
- * injected through the constructor).
- */
 public class AccidentProcessor {
 
     private static final Logger LOG = System.getLogger(AccidentProcessor.class.getName());
@@ -36,7 +29,6 @@ public class AccidentProcessor {
         this.selector = selector;
     }
 
-    /** Processes every accident that is still pending; returns how many were routed. */
     public int processPending() {
         int routed = 0;
         for (Accident accident : accidents.findUnprocessed()) {
@@ -47,11 +39,6 @@ public class AccidentProcessor {
         return routed;
     }
 
-    /**
-     * Routes one accident.
-     *
-     * @return {@code false} when there is no hospital at all (the accident stays pending)
-     */
     public boolean process(Accident accident) {
         LOG.log(Level.INFO, "Processing accident for patient: {0}", accident.getPatientName());
 
@@ -72,7 +59,7 @@ public class AccidentProcessor {
         hospital.setNumPatients(hospital.getNumPatients() + 1);
         hospital.addAccident(accident);
 
-        admissions.admit(accident, hospital); // both changes, atomically
+        admissions.admit(accident, hospital);
 
         LOG.log(Level.INFO, "Assigned patient ''{0}'' to {1}", accident.getPatientName(), hospital.getHospitalName());
         return true;

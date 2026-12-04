@@ -1,9 +1,5 @@
 package com.abbmd99.cars.common.enums;
 
-/**
- * Body injury types. The enum name is what is stored in the database;
- * the label is a human-readable identifier of the body part.
- */
 public enum Injuries {
     HEAD("head"),
     CHEST("chest"),

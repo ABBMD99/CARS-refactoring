@@ -8,12 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Test double: accident storage in memory, keeping copies like a real database. */
 public class InMemoryAccidentRepository implements AccidentRepository {
 
     private final Map<String, Accident> accidentsById = new LinkedHashMap<>();
 
-    /** Test helper playing the role of the reporting client: stores a new accident, returns its id. */
     public String store(Accident accident) {
         String id = new ObjectId().toHexString();
         Accident stored = copy(accident);
@@ -22,7 +20,6 @@ public class InMemoryAccidentRepository implements AccidentRepository {
         return id;
     }
 
-    /** Test helper: reads back what is stored. */
     public Optional<Accident> load(String id) {
         return Optional.ofNullable(accidentsById.get(id)).map(InMemoryAccidentRepository::copy);
     }
@@ -35,7 +32,6 @@ public class InMemoryAccidentRepository implements AccidentRepository {
                 .toList();
     }
 
-    /** Used by {@link InMemoryAdmissionRepository}: replaces the stored accident with the same id. */
     void replace(Accident accident) {
         if (accident.getId() == null || !accidentsById.containsKey(accident.getId())) {
             throw new IllegalArgumentException("unknown accident id: " + accident.getId());

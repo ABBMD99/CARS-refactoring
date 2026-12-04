@@ -4,13 +4,6 @@ import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.time.Duration;
 
-/**
- * Runs a processing cycle at a fixed interval until it is stopped.
- *
- * A failing cycle is logged and the loop continues, so one bad document or a short database
- * outage does not stop the server. A plain loop is used (the original implementation called
- * itself recursively and eventually overflowed the stack).
- */
 public class AccidentMonitor implements Runnable {
 
     private static final Logger LOG = System.getLogger(AccidentMonitor.class.getName());

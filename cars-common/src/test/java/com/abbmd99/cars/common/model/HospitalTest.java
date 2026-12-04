@@ -15,12 +15,12 @@ class HospitalTest {
 
     @ParameterizedTest(name = "{0}/{1} patients -> full={2}")
     @CsvSource({
-            "99, 100, false",   // just below capacity
-            "100, 100, true",   // exactly at capacity
-            "101, 100, true",   // over capacity
-            "0, 100, false",    // empty
-            "5, 0, false",      // capacity 0 means 'no limit' (never full)
-            "5, -1, false"      // negative capacity also means 'no limit'
+            "99, 100, false",
+            "100, 100, true",
+            "101, 100, true",
+            "0, 100, false",
+            "5, 0, false",
+            "5, -1, false"
     })
     void isFullComparesPatientsWithCapacity(int patients, int capacity, boolean expectedFull) {
         Hospital hospital = new Hospital(1, patients, capacity, HospitalName.HOSPITAL1, List.of());

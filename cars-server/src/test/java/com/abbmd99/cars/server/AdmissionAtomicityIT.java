@@ -35,14 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Bug LB7: admitting a patient changes two documents (the hospital and the accident).
- * If the second write fails, the first one must not remain, otherwise the next cycle
- * processes the same accident again and the hospital counts the patient twice.
- *
- * To simulate a failure between the two writes, a validator on the Accidents collection
- * rejects any accident marked as processed (as a crash or an outage would).
- */
 @Testcontainers(disabledWithoutDocker = true)
 class AdmissionAtomicityIT {
 

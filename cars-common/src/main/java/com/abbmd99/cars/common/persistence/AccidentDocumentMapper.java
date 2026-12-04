@@ -1,6 +1,5 @@
 package com.abbmd99.cars.common.persistence;
 
-import com.abbmd99.cars.common.enums.HospitalName;
 import com.abbmd99.cars.common.enums.Sex;
 import com.abbmd99.cars.common.model.Accident;
 import org.bson.Document;
@@ -10,12 +9,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Converts between the {@link Accident} domain object and its MongoDB document.
- *
- * This is the only place that knows the field names of an accident document,
- * so the domain model does not depend on the database library.
- */
 public final class AccidentDocumentMapper {
 
     public static final String ID = "_id";
@@ -84,14 +77,7 @@ public final class AccidentDocumentMapper {
 
         accident.setDescription(document.getString(DESCRIPTION));
 
-        String hospitalName = document.getString(HOSPITAL_NAME);
-        if (hospitalName != null) {
-            try {
-                accident.setHospitalName(HospitalName.valueOf(hospitalName));
-            } catch (IllegalArgumentException unknownHospital) {
-                // unknown names are ignored: the accident keeps no requested hospital
-            }
-        }
+        DocumentValues.hospitalNameOf(document, HOSPITAL_NAME).ifPresent(accident::setHospitalName);
 
         String sex = document.getString(SEX);
         if (sex != null) {

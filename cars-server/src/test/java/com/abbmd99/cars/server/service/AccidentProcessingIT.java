@@ -31,11 +31,6 @@ import static com.mongodb.client.model.Filters.eq;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * End-to-end test of the server workflow against a real MongoDB:
- * a document inserted the way the reporting client inserts it is routed by the server,
- * and both collections are checked afterwards.
- */
 @Testcontainers(disabledWithoutDocker = true)
 class AccidentProcessingIT {
 
@@ -70,7 +65,6 @@ class AccidentProcessingIT {
                 new HospitalSelector());
     }
 
-    /** Inserts a report exactly like the reporting client does; returns the generated id. */
     private ObjectId submitReport(String patient, HospitalName requested) {
         Document document = AccidentDocumentMapper.toDocument(new Accident(patient, false, List.of("HEAD", "CHEST"),
                 System.currentTimeMillis(), "Car crash", requested, Sex.FEMALE, 1));

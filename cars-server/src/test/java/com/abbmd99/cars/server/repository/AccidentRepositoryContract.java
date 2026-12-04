@@ -11,14 +11,12 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Contract every {@link AccidentRepository} must respect (run against the fake and against MongoDB). */
 public abstract class AccidentRepositoryContract {
 
     protected AccidentRepository repository;
 
     protected abstract AccidentRepository createEmptyRepository();
 
-    /** Stores a new accident the way the reporting client does; returns the generated id. */
     protected abstract String store(Accident accident);
 
     @BeforeEach

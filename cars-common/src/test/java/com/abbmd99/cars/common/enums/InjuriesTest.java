@@ -23,7 +23,6 @@ class InjuriesTest {
         assertEquals(expectedLabel, injury.getInjury());
     }
 
-    /** Bug LB3: the torso was labelled "right_leg", the label of another body part. */
     @Test
     void torsoLabelIsTorso() {
         assertEquals("torso", Injuries.TORSO.getInjury());

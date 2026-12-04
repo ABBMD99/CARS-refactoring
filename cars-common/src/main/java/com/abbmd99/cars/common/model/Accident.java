@@ -6,10 +6,6 @@ import com.abbmd99.cars.common.enums.Sex;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Pure domain model representing an accident report.
- * It has no dependency on the database: see AccidentDocumentMapper for the storage format.
- */
 public class Accident {
 
     private String id;

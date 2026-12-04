@@ -3,7 +3,6 @@ package com.abbmd99.cars.server.repository;
 import com.abbmd99.cars.common.model.Accident;
 import org.junit.jupiter.api.Nested;
 
-/** Runs the repository contracts against the in-memory test doubles. */
 class InMemoryRepositoriesContractTest {
 
     @Nested

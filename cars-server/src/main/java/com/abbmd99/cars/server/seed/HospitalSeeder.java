@@ -6,11 +6,6 @@ import com.abbmd99.cars.server.repository.HospitalRepository;
 
 import java.util.List;
 
-/**
- * Creates the initial hospitals when the database is empty.
- * HOSPITAL1 starts at 99/100 and HOSPITAL2 is already full, which makes the
- * "requested hospital is full" path easy to demonstrate.
- */
 public class HospitalSeeder {
 
     public static List<Hospital> defaultHospitals() {
@@ -23,7 +18,6 @@ public class HospitalSeeder {
                 new Hospital(6, 0, 100, HospitalName.HOSPITAL6, List.of()));
     }
 
-    /** @return {@code true} if the hospitals were created, {@code false} if some already existed */
     public boolean seedIfEmpty(HospitalRepository hospitals) {
         if (hospitals.count() > 0) {
             return false;

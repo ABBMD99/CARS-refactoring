@@ -1,6 +1,5 @@
 name: CI
 
-
 on:
   push:
   pull_request:
@@ -23,9 +22,6 @@ jobs:
           java-version: '17'
           cache: maven
 
-      # 'verify' runs unit tests (Surefire), integration tests against a real
-      # MongoDB container (Failsafe + Testcontainers, Docker is available on the
-      # runner) and writes the JaCoCo coverage reports.
       - name: Build and run all tests
         run: |
           chmod +x mvnw

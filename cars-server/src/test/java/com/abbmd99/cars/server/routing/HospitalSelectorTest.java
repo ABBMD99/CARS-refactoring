@@ -14,7 +14,6 @@ import static com.abbmd99.cars.common.enums.HospitalName.HOSPITAL6;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests of the routing rule: plain objects, no database, no mocks. */
 class HospitalSelectorTest {
 
     private final HospitalSelector selector = new HospitalSelector();

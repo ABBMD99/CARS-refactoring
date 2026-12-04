@@ -9,11 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Test double: a hospital "database" in memory.
- * It stores copies, like a real database would, so a test cannot pass by accidentally
- * sharing the same object between the code under test and the storage.
- */
 public class InMemoryHospitalRepository implements HospitalRepository {
 
     private final Map<Integer, Hospital> hospitalsById = new TreeMap<>();
@@ -31,7 +26,6 @@ public class InMemoryHospitalRepository implements HospitalRepository {
                 .toList();
     }
 
-    /** Used by {@link InMemoryAdmissionRepository}: replaces the stored hospital with the same id. */
     void replace(Hospital hospital) {
         if (!hospitalsById.containsKey(hospital.getId())) {
             throw new IllegalArgumentException("unknown hospital id: " + hospital.getId());
