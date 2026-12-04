@@ -21,9 +21,11 @@ import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 
 public class Main {
+    private static final java.util.logging.Logger MONGO_DRIVER_LOG = java.util.logging.Logger.getLogger("org.mongodb.driver");
 
     public static void main(String[] args) {
         System.setProperty("java.util.logging.SimpleFormatter.format", "%1$tT %4$-7s %3$s - %5$s%6$s%n");
+        MONGO_DRIVER_LOG.setLevel(java.util.logging.Level.WARNING);
         Logger log = System.getLogger(Main.class.getName());
 
         ServerConfig config = ServerConfig.fromEnvironment(System.getenv());

@@ -44,3 +44,25 @@ jobs:
             **/target/surefire-reports/
             **/target/failsafe-reports/
           if-no-files-found: ignore
+
+  deploy-smoke-test:
+    name: Docker image and end-to-end smoke test
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Build images and start MongoDB + server
+        run: docker compose up -d --build --wait
+
+      - name: End-to-end smoke test
+        run: bash scripts/smoke-test.sh
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the containers
+        if: always()
+        run: docker compose down -v
