@@ -57,44 +57,6 @@ Testcontainers, JaCoCo, Docker, GitHub Actions.
 
 Maven does not need to be installed: use `mvnw` / `mvnw.cmd`.
 
-## Setup
-
-```powershell
-git clone https://github.com/ABBMD99/CARS-refactoring.git
-cd CARS-refactoring
-.\mvnw.cmd -B verify
-```
-
-On Linux or macOS, use `./mvnw -B verify`. This compiles everything and runs all the tests.
-Integration tests start a real MongoDB in Docker; they are skipped when Docker is not running.
-
-## Usage
-
-1. Start the back end (MongoDB, routing server and REST API):
-
-   ```powershell
-   docker compose up -d --build
-   ```
-
-2. Start the desktop applications. They connect to `mongodb://localhost:27017`.
-
-   ```powershell
-   .\mvnw.cmd -B -q install -DskipTests
-   .\mvnw.cmd -pl cars-client javafx:run
-   .\mvnw.cmd -pl cars-hospital javafx:run "-Djavafx.args=--hospital=HOSPITAL1"
-   ```
-
-   Send a report from the form. The dashboard of the hospital chosen by the server shows the
-   patient after **Refresh**. Without `--hospital`, the dashboard opens `HOSPITAL5`.
-
-3. Stop everything:
-
-   ```powershell
-   docker compose down
-   ```
-
-   Add `-v` to also delete the database volume.
-
 ## REST API
 
 The API runs on `http://localhost:8080`.
@@ -148,12 +110,3 @@ locust -f load-test/locustfile.py --headless -u 20 -r 5 -t 30s --host http://loc
 The server needs MongoDB as a replica set, because a patient is admitted in a transaction.
 Docker Compose already starts MongoDB this way.
 
-## CI/CD
-
-Every push runs `.github/workflows/ci.yml` on GitHub Actions:
-
-1. **Build and test**: JDK 17, `./mvnw -B verify`, coverage reports saved as an artifact.
-2. **Docker image and end-to-end smoke test**: builds the images, starts the stack with Docker
-   Compose and runs `scripts/smoke-test.sh`.
-
-The badge at the top shows the result of the last run.
